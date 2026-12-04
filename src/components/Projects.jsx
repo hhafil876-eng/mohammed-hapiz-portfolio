@@ -25,10 +25,6 @@ export const PROJECTS = [
       'Client-side Persistence State Engine',
     ],
     tech: ['HTML5', 'CSS3', 'JavaScript', 'Generative AI', 'Prompt Engineering', 'UI/UX'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
-    demo: 'https://mohammed-hapiz-portfolio.vercel.app/#projects',
-    demoLabel: 'Portfolio Showcase',
     color: '#FFD600',
   },
   {
@@ -50,9 +46,6 @@ export const PROJECTS = [
       'Cloud Deployment with Automated CI/CD',
     ],
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'REST APIs', 'Cloud Hosting'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
-    demo: 'https://mohammed-hapiz-portfolio.vercel.app/',
     color: '#C0C0C0',
   },
   {
@@ -119,8 +112,6 @@ export const PROJECTS = [
       'Automated Task Scripting Pipelines',
     ],
     tech: ['Python', 'OpenAI API', 'Prompt Engineering', 'Automation Scripts'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
     color: '#C0C0C0',
   },
   {
@@ -142,8 +133,6 @@ export const PROJECTS = [
       'Brand Identity Systems & Poster Collateral',
     ],
     tech: ['Video Editing', 'Cinematography', 'Color Grading', 'CapCut', 'Alight Motion'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
     demo: 'https://www.linkedin.com/in/mohammad-hapiz-4a692429a/',
     demoLabel: 'LinkedIn Profile',
     color: '#E5E7EB',

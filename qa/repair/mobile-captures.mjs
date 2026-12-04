@@ -1,0 +1,2 @@
+﻿import {chromium} from '@playwright/test';
+const b=await chromium.launch({channel:'chrome',headless:true});const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();await p.goto('http://127.0.0.1:4173');for(const id of ['home','about','skills','projects','contact']){await p.locator('#'+id).scrollIntoViewIfNeeded();await p.locator('#'+id).screenshot({style:'header, .fixed[title] { visibility: hidden !important; }',path:'qa/repair/mobile-'+id+'.png'});}await b.close();

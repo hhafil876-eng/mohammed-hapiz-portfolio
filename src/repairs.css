@@ -69,3 +69,7 @@ main > section { scroll-margin-top:100px; }
 .graph-hint { bottom:8px; }
 @media(max-width:1023px) { .domains-overview { grid-template-columns:1fr; } }
 @media(max-width:767px) { .project-panel { padding-inline:18px; } }
+.footer-statement-year { opacity:1; color:#ffd600; }
+.project-preview .text-silver-500 { color:#a9afb8; }
+@media(max-width:767px) { .about-split { flex-direction:column-reverse; } }
+.graph-hint { position:static; transform:none; width:fit-content; max-width:calc(100% - 24px); margin:0 auto 12px; text-align:center; }

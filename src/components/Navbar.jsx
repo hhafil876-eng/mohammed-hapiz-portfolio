@@ -71,6 +71,7 @@ export default function Navbar() {
       />
 
       <motion.header
+        onFocusCapture={() => setHidden(false)}
         animate={{ y: hidden && !open ? -90 : 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-4 pointer-events-none"

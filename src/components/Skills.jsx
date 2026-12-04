@@ -26,7 +26,7 @@ const DOMAINS = [
     icon: Database,
     label: 'Computer Science',
     desc: 'Data structures, algorithms, databases, computer networks.',
-    x: 18, y: 50,
+    x: 24, y: 50,
     skills: [
       { name: 'Data Structures & Algorithms', level: 'Core' },
       { name: 'MongoDB', level: 'Proficient' },
@@ -43,7 +43,7 @@ const DOMAINS = [
     icon: Brain,
     label: 'AI & Agents',
     desc: 'Generative models, prompt engineering, agentic workflows.',
-    x: 82, y: 50,
+    x: 76, y: 50,
     skills: [
       { name: 'Generative AI', level: 'Advanced' },
       { name: 'Prompt Engineering', level: 'Advanced' },
@@ -59,7 +59,7 @@ const DOMAINS = [
     icon: Camera,
     label: 'Creative Media',
     desc: 'Cinematic video, visual identity design, narrative storytelling.',
-    x: 18, y: 82,
+    x: 24, y: 82,
     skills: [
       { name: 'Cinematic Video Editing', level: 'Advanced' },
       { name: 'Videography', level: 'Advanced' },
@@ -75,7 +75,7 @@ const DOMAINS = [
     icon: Cpu,
     label: 'Dev Ecosystem',
     desc: 'Toolchains, version control, game engines, cloud hosting.',
-    x: 82, y: 82,
+    x: 76, y: 82,
     skills: [
       { name: 'Git & GitHub', level: 'Proficient' },
       { name: 'Visual Studio Code', level: 'Proficient' },

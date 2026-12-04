@@ -172,6 +172,7 @@ function ObsidianMonolith({ mouseX, mouseY }) {
 
 export default function Hero() {
   const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState('')
   const reduced = useReducedMotion()
   const scene = useRef(null)
   const inView = useInView(scene, { once: false })
@@ -187,7 +188,7 @@ export default function Hero() {
       await navigator.clipboard.writeText('hhafil876@gmail.com')
       setCopied(true)
       setTimeout(() => setCopied(false), 2400)
-    } catch { window.location.href = 'mailto:hhafil876@gmail.com' }
+    } catch { setCopyError('Copy unavailable. Select hhafil876@gmail.com to copy it.') }
   }
 
   // Pointer parallax physics
@@ -346,6 +347,8 @@ export default function Hero() {
               <span>{copied ? 'Copied' : 'hhafil876@gmail.com'}</span>
             </button>
           </motion.div>
+
+          <span role="status" className="sr-only">{copyError}</span>
 
           {/* Telemetry metrics strip */}
           <motion.div
