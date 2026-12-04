@@ -1,7 +1,7 @@
-import ProjectVisualPreview from './ProjectVisualPreview'
-import { useState, useRef, useCallback } from 'react'
-import { motion, AnimatePresence, useInView, useScroll, useTransform } from 'framer-motion'
+import { useState, useRef, useCallback, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Layers, Gamepad2, ShieldAlert, Cpu, Camera, ArrowUpRight, Github, ExternalLink, Code2 } from 'lucide-react'
+import ProjectVisualPreview from './ProjectVisualPreview'
 import ProjectModal from './ProjectModal'
 import { cyberAudio } from '../utils/audio'
 
@@ -148,106 +148,56 @@ const CATEGORIES = [
   { id: 'media', label: 'Media' },
 ]
 
-// A single editorial project panel (full-width alternating layout)
-function ProjectPanel({ proj, index, onOpen }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
-  const isEven = index % 2 === 0
+function ProjectCard({ proj, onOpen, featured = false }) {
   const Icon = proj.icon
-
-  const variants = {
-    hidden: { opacity: 0, clipPath: 'inset(0 0 0 100%)' },
-    visible: { opacity: 1, clipPath: 'inset(0 0 0 0%)', transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } }
-  }
 
   return (
     <motion.article
-      ref={ref}
-      variants={variants}
-      initial={false}
-      animate="visible"
-      className={`project-panel ${isEven ? 'panel-left' : 'panel-right'}`}
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className={`project-panel pro-box p-5 sm:p-6 flex flex-col justify-between gap-5 group ${featured ? 'project-featured' : ''}`}
       aria-label={proj.title}
     >
-      {/* Giant number — background element */}
-      <div className="panel-number" aria-hidden="true">{proj.num}</div>
+      {/* Top Preview Window */}
+      <div className="project-card-main">
+        <div className="project-card-preview mb-5 transition-transform duration-300 ease-out group-hover:scale-[1.01]">
+          <ProjectVisualPreview project={proj} isExpanded={false} />
+        </div>
+        <div className="project-card-copy">
+        {featured && <p className="featured-label">Featured build / Cybersecurity</p>}
 
-      {/* Visual column */}
-      <div className="panel-visual">
-        <div className="panel-visual-inner">
-          <div className="panel-preview"><ProjectVisualPreview project={proj} isExpanded /></div>
-          <div className="panel-icon-stage">
-            <div className="panel-icon-bg" aria-hidden="true">
-              <Icon size={56} className="panel-icon" />
-            </div>
-            {/* Fissure crack decoration on the visual block */}
-            <svg className="panel-crack" viewBox="0 0 200 300" aria-hidden="true">
-              <polyline
-                points="120,10 100,80 115,150 90,220 105,290"
-                stroke={proj.color}
-                strokeWidth="1"
-                fill="none"
-                strokeOpacity="0.5"
-              />
-              <polyline points="100,80 75,100" stroke={proj.color} strokeWidth="0.6" strokeOpacity="0.3" fill="none"/>
-              <polyline points="115,150 140,165" stroke={proj.color} strokeWidth="0.6" strokeOpacity="0.3" fill="none"/>
-            </svg>
+        {/* Meta Row */}
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#181B21] border border-white/10 font-mono text-[11px] text-[#FFD600]">
+              <Icon size={12} aria-hidden="true" />
+              <span>{proj.num}</span>
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-[#FFD600]/10 border border-[#FFD600]/25 font-mono text-[11px] text-[#FFD600]">
+              {proj.badge}
+            </span>
+            {proj.isPrototype && (
+              <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 font-mono text-[10px] text-[#9CA3AF]">
+                Prototype
+              </span>
+            )}
           </div>
 
-          {/* Tech badges stacked in visual area */}
-          <div className="panel-tech-stack">
-            {proj.tech.slice(0, 4).map(t => (
-              <span key={t} className="panel-tech-tag">{t}</span>
-            ))}
-            {proj.tech.length > 4 && <span className="panel-tech-tag panel-tech-more">+{proj.tech.length - 4}</span>}
-          </div>
-        </div>
-      </div>
-
-      {/* Content column */}
-      <div className="panel-content">
-        <div className="panel-meta">
-          <span className="panel-badge">{proj.badge}</span>
-          {proj.isPrototype && <span className="panel-proto">Prototype</span>}
-        </div>
-
-        <h3 className="panel-title">{proj.title}</h3>
-        <p className="panel-category">{proj.category}</p>
-
-        <p className="panel-desc">{proj.solution}</p>
-
-        <ul className="panel-features" aria-label="Key features">
-          {proj.features.slice(0, 3).map((f, i) => (
-            <li key={i} className="panel-feature-item">
-              <span className="feature-dash" aria-hidden="true">—</span>
-              <span>{f}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="panel-actions">
-          <button
-            onClick={(e) => onOpen(proj, e.currentTarget)}
-            onMouseEnter={() => cyberAudio.playHover()}
-            className="panel-cta"
-            aria-label={`Open full case study for ${proj.title}`}
-          >
-            <span>Full Case Study</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
-
-          <div className="panel-links" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
             {proj.github && (
               <a
                 href={proj.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="panel-link-icon"
+                className="w-8 h-8 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600] text-[#D1D5DB] hover:text-[#FFD600] flex items-center justify-center transition-colors"
                 aria-label={`${proj.sourceLabel || 'GitHub'} for ${proj.title}`}
                 onClick={() => cyberAudio.playClick()}
                 title={proj.sourceLabel || 'GitHub'}
               >
-                <Github size={15} />
+                <Github size={14} />
               </a>
             )}
             {proj.demo && (
@@ -255,105 +205,170 @@ function ProjectPanel({ proj, index, onOpen }) {
                 href={proj.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="panel-link-icon panel-link-live"
+                className="w-8 h-8 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600] text-[#D1D5DB] hover:text-[#FFD600] flex items-center justify-center transition-colors"
                 aria-label={`${proj.demoLabel || 'Live demo'} for ${proj.title}`}
                 onClick={() => cyberAudio.playClick()}
                 title={proj.demoLabel || 'Live demo'}
               >
-                <ExternalLink size={15} />
+                <ExternalLink size={14} />
               </a>
             )}
           </div>
+        </div>
+
+        {/* Title & Category */}
+        <h3 className="font-display font-bold text-xl text-[#F3F4F6] group-hover:text-white transition-colors">
+          {proj.title}
+        </h3>
+        <p className="font-mono text-[11px] text-[#9CA3AF] mt-1">{proj.category}</p>
+
+        {/* Description */}
+        <p className="mt-3 text-sm text-[#9CA3AF] leading-relaxed">{featured ? 'How do you teach someone to spot a scam before they click? ScamShield groups common threats by the tactics they use and pairs simulated scenarios with practical safety guidance.' : proj.solution}</p>
+        {featured && <p className="mt-4 text-sm text-[#D1D5DB] leading-relaxed"><span className="text-[#FFD600]">My contribution: </span>Threat classification, interface design, and interactive security education.</p>}
+        </div>
+      </div>
+
+      {/* Bottom Tech Tags & Case Study CTA */}
+      <div className="project-card-footer pt-4 border-t border-white/[0.08] flex flex-col gap-4">
+        <div className="flex flex-wrap gap-1.5">
+          {proj.tech.slice(0, 4).map((t) => (
+            <span key={t} className="pro-tag">
+              {t}
+            </span>
+          ))}
+          {proj.tech.length > 4 && (
+            <span className="pro-tag text-[#9CA3AF]">+{proj.tech.length - 4}</span>
+          )}
+        </div>
+
+        <div className="project-card-actions">
+        <button
+          type="button"
+          onClick={(e) => onOpen(proj, e.currentTarget)}
+          onMouseEnter={() => cyberAudio.playHover()}
+          className="pro-btn-secondary w-full justify-between group/btn"
+          aria-label={`Open full case study for ${proj.title}`}
+        >
+          <span>Full Case Study</span>
+          <ArrowUpRight
+            size={15}
+            className="text-[#FFD600] group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform"
+            aria-hidden="true"
+          />
+        </button>
+        {featured && proj.demo && <a className="pro-btn-primary" href={proj.demo} target="_blank" rel="noopener noreferrer">View live demo <ExternalLink size={14} aria-hidden="true" /></a>}
         </div>
       </div>
     </motion.article>
   )
 }
 
+const projectSlugs = { '01': 'decospace', '02': 'portfolio-system', '03': 'bladequest', '04': 'scamshield', '05': 'raphael', '06': 'hn-creations' }
+
+function projectFromUrl() {
+  return PROJECTS.find(project => location.hash === '#project/' + projectSlugs[project.num]) || null
+}
+
 export default function Projects() {
   const [filter, setFilter] = useState('all')
-  const [selectedProject, setSelectedProject] = useState(null)
+  const [selectedProject, setSelectedProject] = useState(projectFromUrl)
   const triggerRef = useRef(null)
-  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const sync = () => setSelectedProject(projectFromUrl())
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('popstate', sync)
+    }
+  }, [])
+
+  const closeProject = useCallback(() => {
+    if (history.state?.portfolioProject) history.back()
+    else {
+      history.replaceState(history.state, '', '#projects')
+      setSelectedProject(null)
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
 
   const handleOpenModal = useCallback((project, element) => {
     cyberAudio.playClick()
     triggerRef.current = element
+    history.pushState({ portfolioProject: true }, '', '#project/' + projectSlugs[project.num])
     setSelectedProject(project)
   }, [])
 
-  const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.type === filter)
+  const filtered = filter === 'all' ? [PROJECTS.find(p => p.num === '04'), ...PROJECTS.filter(p => p.num !== '04')] : PROJECTS.filter((p) => p.type === filter)
 
   return (
-    <div ref={sectionRef} className="projects-editorial-section">
-
-      {/* ── SECTION HEADER ── */}
-      <div className="projects-header">
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="projects-header-inner"
-        >
-          <span className="section-eyebrow">Selected Engineering Work</span>
-          <h2 className="projects-title">
-            <span className="projects-title-num">03</span>
-            <span className="projects-title-text">
-              Built &amp; <em>Shipped</em>
-            </span>
+    <div className="section-wrap border-t border-white/[0.06]">
+      {/* Section Header + Filter Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-box">
+        <div>
+          <span className="section-eyebrow">03 · Selected Engineering Work</span>
+          <h2 className="section-heading">
+            Built &amp; <em>Shipped</em>
           </h2>
-          <p className="projects-subtitle">
+          <p className="section-lead">
             Six projects and prototypes across AI, full-stack web, game development, cybersecurity, and creative media.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Filter tabs */}
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="project-filters"
+        {/* Category Filter Tabs */}
+        <div
+          className="flex flex-wrap lg:flex-nowrap gap-1.5 p-1.5 rounded-xl bg-[#121418] border border-white/10 w-fit flex-shrink-0"
           role="group"
           aria-label="Filter projects by category"
         >
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat.id}
-              aria-pressed={filter === cat.id}
-              onClick={() => { cyberAudio.playClick(); setFilter(cat.id) }}
-              onMouseEnter={() => cyberAudio.playHover()}
-              className={`filter-btn ${filter === cat.id ? 'filter-btn-active' : ''}`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </motion.div>
+          {CATEGORIES.map((cat) => {
+            const active = filter === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  cyberAudio.playClick()
+                  setFilter(cat.id)
+                }}
+                onMouseEnter={() => cyberAudio.playHover()}
+                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
+                  active ? 'text-[#090A0C] font-semibold' : 'text-[#9CA3AF] hover:text-white'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="projectFilterPill"
+                    transition={{ type: 'spring', damping: 28, stiffness: 360 }}
+                    className="absolute inset-0 rounded-lg bg-[#FFD600]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      {/* ── PROJECT PANELS ── */}
-      <div className="panels-container">
-        <AnimatePresence>
-          {filtered.map((proj, i) => (
-            <ProjectPanel
-              key={proj.num}
-              proj={proj}
-              index={i}
-              onOpen={handleOpenModal}
-            />
+      {/* Plain-Box 2-Column Project Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {filtered.map((proj) => (
+            <ProjectCard key={proj.num} proj={proj} onOpen={handleOpenModal} featured={filter === 'all' && proj.num === '04'} />
           ))}
         </AnimatePresence>
       </div>
 
-      {/* ── MODAL ── */}
+      {/* Case Study Modal */}
       <AnimatePresence>
         {selectedProject && (
           <ProjectModal
-            key="project-modal"
             project={selectedProject}
+            onClose={closeProject}
             triggerRef={triggerRef}
-            onClose={() => setSelectedProject(null)}
           />
         )}
       </AnimatePresence>

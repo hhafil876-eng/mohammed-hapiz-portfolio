@@ -44,7 +44,7 @@ export default function ModernBackground() {
       <div 
         className="absolute top-0 right-1/4 w-[80vw] max-w-[1000px] h-[700px] pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse 60% 50% at 70% 30%, rgba(255, 214, 0, 0.03) 0%, rgba(36, 39, 45, 0.15) 50%, transparent 80%)',
+          background: 'radial-gradient(ellipse 60% 50% at 70% 30%, rgba(0, 229, 255, 0.03) 0%, rgba(36, 39, 45, 0.15) 50%, transparent 80%)',
         }}
       />
 
@@ -62,7 +62,7 @@ export default function ModernBackground() {
           <div 
             className="w-full h-full rounded-full"
             style={{
-              background: 'radial-gradient(circle, rgba(255, 214, 0, 0.025) 0%, rgba(192, 192, 192, 0.01) 40%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(0, 229, 255, 0.025) 0%, rgba(192, 192, 192, 0.01) 40%, transparent 70%)',
             }}
           />
         </motion.div>

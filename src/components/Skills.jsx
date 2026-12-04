@@ -1,6 +1,6 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
-import { Code2, Brain, Camera, Cpu, Database, Search, X } from 'lucide-react'
+import { useState, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Code2, Brain, Camera, Cpu, Database, Search, X, ArrowRight } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
 
 const DOMAINS = [
@@ -9,7 +9,6 @@ const DOMAINS = [
     icon: Code2,
     label: 'Full-Stack & Web',
     desc: 'Reactive interfaces, server runtimes, RESTful API architecture.',
-    x: 50, y: 20, // % coordinates in the graph canvas
     skills: [
       { name: 'React.js', level: 'Proficient' },
       { name: 'JavaScript (ES6+)', level: 'Proficient' },
@@ -26,7 +25,6 @@ const DOMAINS = [
     icon: Database,
     label: 'Computer Science',
     desc: 'Data structures, algorithms, databases, computer networks.',
-    x: 24, y: 50,
     skills: [
       { name: 'Data Structures & Algorithms', level: 'Core' },
       { name: 'MongoDB', level: 'Proficient' },
@@ -43,7 +41,6 @@ const DOMAINS = [
     icon: Brain,
     label: 'AI & Agents',
     desc: 'Generative models, prompt engineering, agentic workflows.',
-    x: 76, y: 50,
     skills: [
       { name: 'Generative AI', level: 'Advanced' },
       { name: 'Prompt Engineering', level: 'Advanced' },
@@ -59,7 +56,6 @@ const DOMAINS = [
     icon: Camera,
     label: 'Creative Media',
     desc: 'Cinematic video, visual identity design, narrative storytelling.',
-    x: 24, y: 82,
     skills: [
       { name: 'Cinematic Video Editing', level: 'Advanced' },
       { name: 'Videography', level: 'Advanced' },
@@ -75,7 +71,6 @@ const DOMAINS = [
     icon: Cpu,
     label: 'Dev Ecosystem',
     desc: 'Toolchains, version control, game engines, cloud hosting.',
-    x: 76, y: 82,
     skills: [
       { name: 'Git & GitHub', level: 'Proficient' },
       { name: 'Visual Studio Code', level: 'Proficient' },
@@ -87,7 +82,6 @@ const DOMAINS = [
   },
 ]
 
-// Which nodes connect to which (by id)
 const CONNECTIONS = [
   ['web', 'cs'],
   ['web', 'ai'],
@@ -98,355 +92,295 @@ const CONNECTIONS = [
   ['media', 'tools'],
 ]
 
-const LEVEL_COLOR = {
-  'Award-Winning': '#FFD600',
-  'Advanced': '#FFD600',
-  'Proficient': '#E5E7EB',
-  'Strong': '#E5E7EB',
-  'Core': '#C0C0C0',
-  'Working': '#777D85',
-}
-
-function NodeGraph({ domains, connections, activeId, onSelect }) {
-  const svgRef = useRef(null)
-  const [dims, setDims] = useState({ w: 600, h: 420 })
-
-  useEffect(() => {
-    const update = () => {
-      if (svgRef.current) {
-        const r = svgRef.current.getBoundingClientRect()
-        setDims({ w: r.width || 600, h: r.height || 420 })
-      }
-    }
-    update()
-    const ro = new ResizeObserver(update)
-    if (svgRef.current) ro.observe(svgRef.current)
-    return () => ro.disconnect()
-  }, [])
-
-  const getPos = (d) => ({
-    x: (d.x / 100) * dims.w,
-    y: (d.y / 100) * dims.h,
-  })
-
-  const domainMap = Object.fromEntries(domains.map(d => [d.id, d]))
-
-  return (
-    <svg
-      ref={svgRef}
-      className="skill-graph-svg"
-      role="group" aria-label="Skill domains"
-      viewBox={`0 0 ${dims.w} ${dims.h}`}
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <defs>
-        <filter id="nodeGlow">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
-        <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFD600" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="#FFD600" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Ambient center glow */}
-      <ellipse cx={dims.w/2} cy={dims.h/2} rx={dims.w*0.4} ry={dims.h*0.4} fill="url(#centerGrad)" />
-
-      {/* Connection lines */}
-      {connections.map(([aId, bId]) => {
-        const a = getPos(domainMap[aId])
-        const b = getPos(domainMap[bId])
-        const isActive = activeId && (activeId === aId || activeId === bId)
-        return (
-          <motion.line
-            key={`${aId}-${bId}`}
-            x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-            stroke={isActive ? '#FFD600' : '#343840'}
-            strokeWidth={isActive ? 1.5 : 1}
-            strokeOpacity={isActive ? 0.8 : 0.5}
-            strokeDasharray={isActive ? 'none' : '4 6'}
-            animate={{ stroke: isActive ? '#FFD600' : '#343840', strokeOpacity: isActive ? 0.8 : 0.4 }}
-            transition={{ duration: 0.3 }}
-          />
-        )
-      })}
-
-      {/* Nodes */}
-      {domains.map(d => {
-        const { x, y } = getPos(d)
-        const isActive = activeId === d.id
-        const Icon = d.icon
-        return (
-          <g
-            key={d.id}
-            onClick={() => onSelect(isActive ? null : d.id)}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(isActive ? null : d.id) } }}
-            tabIndex={0}
-            role="button"
-            aria-pressed={isActive}
-            aria-label={`Select ${d.label} skill domain`}
-            style={{ cursor: 'pointer' }}
-          >
-            {/* Node outer ring */}
-            <motion.circle
-              cx={x} cy={y} r={isActive ? 36 : 30}
-              fill={isActive ? 'rgba(255,214,0,0.1)' : 'rgba(23,25,29,0.9)'}
-              stroke={isActive ? '#FFD600' : '#343840'}
-              strokeWidth={isActive ? 2 : 1}
-              filter={isActive ? 'url(#nodeGlow)' : undefined}
-              animate={{ r: isActive ? 36 : 30 }}
-              transition={{ duration: 0.3 }}
-            />
-            {/* Node inner */}
-            <circle cx={x} cy={y} r={isActive ? 24 : 20} fill="#101114" />
-
-            {/* Icon placeholder (using text since SVG foreignObject has constraints) */}
-            <text
-              x={x}
-              y={y + 1}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={isActive ? '14' : '12'}
-              fill={isActive ? '#FFD600' : '#C0C0C0'}
-              fontFamily="monospace"
-            >
-              {d.id.toUpperCase()}
-            </text>
-
-            {/* Label below node */}
-            <text
-              x={x}
-              y={y + (isActive ? 50 : 44)}
-              textAnchor="middle"
-              fontSize="10"
-              fill={isActive ? '#FFD600' : '#777D85'}
-              fontFamily="var(--font-mono, monospace)"
-              letterSpacing="0.08em"
-            >
-              {d.label}
-            </text>
-          </g>
-        )
-      })}
-    </svg>
-  )
+const LEVEL_BADGE = {
+  'Award-Winning': 'text-[#FFD600] border-[#FFD600]/40 bg-[#FFD600]/10',
+  Advanced: 'text-[#FFD600] border-[#FFD600]/30 bg-[#FFD600]/10',
+  Proficient: 'text-[#E5E7EB] border-white/15 bg-white/[0.04]',
+  Strong: 'text-[#E5E7EB] border-white/15 bg-white/[0.04]',
+  Core: 'text-[#C0C0C0] border-white/10 bg-white/[0.03]',
+  Working: 'text-[#9CA3AF] border-white/10 bg-white/[0.02]',
 }
 
 export default function Skills() {
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState(null)
-  const sectionRef = useRef(null)
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' })
 
-  const activeDomain = DOMAINS.find(d => d.id === activeId)
+  const activeDomain = DOMAINS.find((d) => d.id === activeId)
+  const trimmed = query.trim().toLowerCase()
 
-  const searchFiltered = query.trim()
-    ? DOMAINS.filter(d => d.skills.some(s => s.name.toLowerCase().includes(query.trim().toLowerCase())))
+  const searchMatches = trimmed
+    ? DOMAINS.flatMap((d) =>
+        d.skills
+          .filter((s) => s.name.toLowerCase().includes(trimmed))
+          .map((s) => ({ ...s, domain: d.label }))
+      )
     : null
 
   const handleSelect = useCallback((id) => {
     cyberAudio.playClick()
-    setActiveId(id)
+    setActiveId((prev) => (prev === id ? null : id))
   }, [])
 
-  const clearSearch = () => { setQuery(''); cyberAudio.playClick() }
+  const clearSearch = () => {
+    setQuery('')
+    cyberAudio.playClick()
+  }
 
   return (
-    <section ref={sectionRef} className="skills-graph-section" aria-label="Technical Capabilities">
+    <div className="section-wrap border-t border-white/[0.06]">
+      {/* Header + Search Box */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-box">
+        <div>
+          <span className="section-eyebrow">02 · Engineering Capabilities</span>
+          <h2 className="section-heading">
+            Technical <em>Stack</em>
+          </h2>
+          <p className="section-lead">
+            Select any domain box to inspect capabilities, or filter across all disciplines by keyword.
+          </p>
+          <div className="flex flex-wrap gap-4 mt-3 text-sm text-[#FFD600]">
+            <a className="underline underline-offset-4" href="#project/bladequest">Phaser in Bladequest</a>
+            <a className="underline underline-offset-4" href="#project/raphael">Python in RAPHAEL</a>
+          </div>
+        </div>
 
-      {/* ── HEADER ── */}
-      <motion.div
-        initial={false}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8 }}
-        className="skills-header"
-      >
-        <span className="section-eyebrow">Engineering Capabilities</span>
-        <h2 className="skills-title">
-          <span className="skills-title-num">02</span>
-          <span className="skills-title-text">Skill <em>Constellation</em></span>
-        </h2>
-        <p className="skills-subtitle">
-          Select a domain node to explore capabilities. Each node connects related disciplines.
-        </p>
-      </motion.div>
-
-      {/* ── MAIN LAYOUT ── */}
-      <div className="skills-layout">
-
-        {/* LEFT: Interactive Node Graph */}
-        <motion.div
-          className="graph-col"
-          initial={false}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.9, delay: 0.2 }}
-        >
-          <div className="graph-container">
-            <div className="graph-bg-label" aria-hidden="true">SKILL MAP</div>
-            <NodeGraph
-              domains={DOMAINS}
-              connections={CONNECTIONS}
-              activeId={activeId}
-              onSelect={handleSelect}
+        <div className="w-full md:w-80">
+          <div className="relative flex items-center">
+            <Search size={15} className="absolute left-3.5 text-[#9CA3AF] pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search skill (React, AI, Python…)"
+              aria-label="Filter skills by keyword"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#121418] border border-white/10 focus:border-[#FFD600] text-sm text-[#F3F4F6] placeholder-[#717784] outline-none transition-colors"
             />
-            {!activeId && (
-              <div className="graph-hint" aria-live="polite">
-                <span>Click any node to explore</span>
-              </div>
+            {query && (
+              <button
+                onClick={clearSearch}
+                className="absolute right-2.5 p-1 rounded-md text-[#9CA3AF] hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
             )}
           </div>
+        </div>
+      </div>
 
-          {/* Search — below the graph */}
-          <div className="skills-search-row">
-            <div className="skills-search-wrap">
-              <Search size={14} className="search-icon" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search skill (React, AI, Python…)"
-                aria-label="Filter skills by keyword"
-                className="skills-search-input"
-              />
-              {query && (
-                <button onClick={clearSearch} className="search-clear" aria-label="Clear search">
-                  <X size={12} />
-                </button>
-              )}
-            </div>
-          </div>
-        </motion.div>
+      {/* Main Plain-Box Grid: Domain Boxes + Detail Panel */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: 5 Plain Domain Selector Boxes */}
+        <div className="graph-col lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3" role="group" aria-label="Skill domains">
+          {DOMAINS.map((d) => {
+            const Icon = d.icon
+            const isActive = activeId === d.id
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => handleSelect(d.id)}
+                onMouseEnter={() => cyberAudio.playHover()}
+                aria-pressed={isActive}
+                aria-label={`Select ${d.label} skill domain`}
+                className={`pro-box text-left p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer group ${
+                  isActive ? '!border-[#FFD600]/60 !bg-[#181B21]' : ''
+                }`}
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 transition-colors ${
+                      isActive
+                        ? 'bg-[#FFD600] border-[#FFD600] text-[#090A0C]'
+                        : 'bg-[#181B21] border-white/10 text-[#FFD600] group-hover:border-[#FFD600]/45'
+                    }`}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-display font-semibold text-sm sm:text-base text-[#F3F4F6] flex items-center gap-2">
+                      <span className="truncate">{d.label}</span>
+                      <span className="font-mono text-[10px] text-[#9CA3AF] px-1.5 py-0.5 rounded bg-white/[0.04]">
+                        {d.skills.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#9CA3AF] mt-1 line-clamp-2">{d.desc}</p>
+                  </div>
+                </div>
+                <ArrowRight
+                  size={15}
+                  className={`flex-shrink-0 transition-transform duration-200 ${
+                    isActive
+                      ? 'text-[#FFD600] translate-x-0.5'
+                      : 'text-[#717784] group-hover:text-[#FFD600] group-hover:translate-x-1'
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            )
+          })}
+        </div>
 
-        {/* RIGHT: Detail Panel */}
-        <motion.div
-          className="detail-col"
-          initial={false}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.9, delay: 0.3 }}
-        >
+        {/* Right: Detail Box */}
+        <div className="detail-col lg:col-span-7">
           <AnimatePresence mode="wait">
-            {/* Search results view */}
-            {searchFiltered ? (
+            {searchMatches ? (
               <motion.div
                 key="search-results"
-                initial={false}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.35 }}
-                className="detail-panel"
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="detail-panel pro-box-static p-6 sm:p-8"
               >
-                <div className="detail-panel-header">
-                  <span className="detail-eyebrow">Search Results</span>
-                  <span className="detail-title">"{query}"</span>
+                <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+                  <div>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#FFD600]">
+                      Search Results
+                    </span>
+                    <h3 className="font-display font-bold text-xl text-[#F3F4F6] mt-1">
+                      &ldquo;{query}&rdquo;
+                    </h3>
+                  </div>
+                  <span className="font-mono text-xs text-[#9CA3AF]">
+                    {searchMatches.length} {searchMatches.length === 1 ? 'match' : 'matches'}
+                  </span>
                 </div>
-                <div className="detail-skills-list" aria-live="polite">
-                  {searchFiltered.length === 0 && <p>No matching skills. Try another keyword.</p>}
-                  {searchFiltered.flatMap(d =>
-                    d.skills
-                      .filter(s => s.name.toLowerCase().includes(query.trim().toLowerCase()))
-                      .map(s => ({ ...s, domain: d.label }))
-                  ).map((s, i) => (
-                    <div key={i} className="skill-row-item">
-                      <div className="skill-row-name">
-                        <span className="skill-row-dot" style={{ background: LEVEL_COLOR[s.level] || '#777D85' }} aria-hidden="true" />
-                        <span>{s.name}</span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite">
+                  {searchMatches.length === 0 ? (
+                    <p className="text-sm text-[#9CA3AF] col-span-full py-6 text-center">
+                      No matching skills found. Try another keyword.
+                    </p>
+                  ) : (
+                    searchMatches.map((s) => (
+                      <div
+                        key={`${s.domain}-${s.name}`}
+                        className="p-3.5 rounded-xl bg-[#0D0F12] border border-white/[0.08] hover:border-[#FFD600]/40 transition-colors flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[#F3F4F6] truncate">{s.name}</div>
+                          <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">{s.domain}</div>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-md border font-mono text-[10px] flex-shrink-0 ${
+                            LEVEL_BADGE[s.level] || LEVEL_BADGE.Core
+                          }`}
+                        >
+                          {s.level}
+                        </span>
                       </div>
-                      <div className="skill-row-meta">
-                        <span className="skill-domain-tag">{s.domain}</span>
-                        <span className="skill-level" style={{ color: LEVEL_COLOR[s.level] || '#777D85' }}>{s.level}</span>
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </motion.div>
             ) : activeDomain ? (
-              /* Active node detail */
               <motion.div
                 key={activeDomain.id}
-                initial={false}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.35 }}
-                className="detail-panel"
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="detail-panel pro-box-static p-6 sm:p-8"
               >
-                <div className="detail-panel-header">
-                  <span className="detail-eyebrow">Domain {activeDomain.id.toUpperCase()}</span>
-                  <h3 className="detail-title">{activeDomain.label}</h3>
-                  <p className="detail-desc">{activeDomain.desc}</p>
+                <div className="border-b border-white/10 pb-4 mb-5 flex items-start justify-between gap-4">
+                  <div>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#FFD600]">
+                      Domain // {activeDomain.id.toUpperCase()}
+                    </span>
+                    <h3 className="font-display font-bold text-2xl text-[#F3F4F6] mt-1">
+                      {activeDomain.label}
+                    </h3>
+                    <p className="text-sm text-[#9CA3AF] mt-1">{activeDomain.desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(activeDomain.id)}
+                    className="px-2.5 py-1 rounded-lg bg-[#181B21] border border-white/10 hover:border-white/25 text-xs font-mono text-[#9CA3AF] hover:text-white transition-colors cursor-pointer"
+                  >
+                    All
+                  </button>
                 </div>
 
-                <div className="detail-skills-list">
-                  {activeDomain.skills.map((s, i) => (
-                    <motion.div
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {activeDomain.skills.map((s) => (
+                    <div
                       key={s.name}
-                      initial={false}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.05, duration: 0.35 }}
-                      className="skill-row-item"
+                      onMouseEnter={() => cyberAudio.playHover()}
+                      className="p-3.5 rounded-xl bg-[#0D0F12] border border-white/[0.08] hover:border-[#FFD600]/45 hover:-translate-y-0.5 transition-all flex items-center justify-between gap-2"
                     >
-                      <div className="skill-row-name">
-                        <span className="skill-row-dot" style={{ background: LEVEL_COLOR[s.level] || '#777D85' }} aria-hidden="true" />
-                        <span>{s.name}</span>
-                      </div>
-                      <span className="skill-level" style={{ color: LEVEL_COLOR[s.level] || '#777D85' }}>{s.level}</span>
-                    </motion.div>
+                      <span className="text-sm font-medium text-[#F3F4F6]">{s.name}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md border font-mono text-[10px] flex-shrink-0 ${
+                          LEVEL_BADGE[s.level] || LEVEL_BADGE.Core
+                        }`}
+                      >
+                        {s.level}
+                      </span>
+                    </div>
                   ))}
                 </div>
 
-                {/* Connected domains */}
-                <div className="detail-connections">
-                  <span className="detail-connections-label">Connects to:</span>
-                  <div className="detail-connection-tags">
-                    {CONNECTIONS
-                      .filter(([a, b]) => a === activeDomain.id || b === activeDomain.id)
-                      .map(([a, b]) => {
-                        const otherId = a === activeDomain.id ? b : a
-                        const other = DOMAINS.find(d => d.id === otherId)
-                        return other ? (
-                          <button
-                            key={otherId}
-                            onClick={() => handleSelect(otherId)}
-                            className="connection-tag"
-                          >
-                            {other.label}
-                          </button>
-                        ) : null
-                      })
-                    }
-                  </div>
+                <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] text-[#9CA3AF] mr-1">Related domains:</span>
+                  {CONNECTIONS.filter(([a, b]) => a === activeDomain.id || b === activeDomain.id).map(([a, b]) => {
+                    const otherId = a === activeDomain.id ? b : a
+                    const other = DOMAINS.find((d) => d.id === otherId)
+                    return other ? (
+                      <button
+                        key={otherId}
+                        type="button"
+                        onClick={() => handleSelect(otherId)}
+                        className="pro-tag cursor-pointer"
+                      >
+                        {other.label}
+                      </button>
+                    ) : null
+                  })}
                 </div>
               </motion.div>
             ) : (
-              /* Default: all domains overview */
               <motion.div
                 key="overview"
-                initial={false}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35 }}
-                className="detail-panel"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="detail-panel pro-box-static p-6 sm:p-8"
               >
-                <div className="detail-panel-header">
-                  <span className="detail-eyebrow">All Domains</span>
-                  <h3 className="detail-title">5 Core Areas</h3>
-                  <p className="detail-desc">Select a node in the graph or search for a specific skill.</p>
+                <div className="border-b border-white/10 pb-4 mb-5">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#FFD600]">
+                    Overview
+                  </span>
+                  <h3 className="font-display font-bold text-2xl text-[#F3F4F6] mt-1">
+                    5 Core Areas
+                  </h3>
+                  <p className="text-sm text-[#9CA3AF] mt-1">
+                    Select any discipline on the left or pick a focus area below to view detailed proficiencies.
+                  </p>
                 </div>
 
-                <div className="domains-overview">
-                  {DOMAINS.map(d => {
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {DOMAINS.map((d) => {
                     const Icon = d.icon
                     return (
                       <button
                         key={d.id}
+                        type="button"
                         onClick={() => handleSelect(d.id)}
                         onMouseEnter={() => cyberAudio.playHover()}
-                        className="domain-overview-btn"
+                        className="domain-overview-btn p-4 rounded-xl bg-[#0D0F12] border border-white/[0.08] hover:border-[#FFD600]/45 hover:-translate-y-0.5 text-left transition-all flex items-center gap-3.5 cursor-pointer group"
                       >
-                        <Icon size={16} className="domain-overview-icon" aria-hidden="true" />
-                        <div>
-                          <div className="domain-overview-label">{d.label}</div>
-                          <div className="domain-overview-count">{d.skills.length} skills</div>
+                        <div className="w-9 h-9 rounded-lg bg-[#181B21] border border-white/10 group-hover:border-[#FFD600]/40 flex items-center justify-center text-[#FFD600] flex-shrink-0">
+                          <Icon size={16} aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[#F3F4F6] group-hover:text-white truncate">
+                            {d.label}
+                          </div>
+                          <div className="font-mono text-[11px] text-[#9CA3AF]">
+                            {d.skills.length} capabilities
+                          </div>
                         </div>
                       </button>
                     )
@@ -455,8 +389,8 @@ export default function Skills() {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
-    </section>
+    </div>
   )
 }

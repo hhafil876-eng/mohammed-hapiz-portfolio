@@ -7,7 +7,7 @@ for(const width of [360,390,768,1024,1440]) for(const reducedMotion of ['no-pref
  await page.goto('/');await page.waitForTimeout(900);
  for(const id of ['about','skills','projects','experience','achievements','contact']){
   const section=page.locator('#'+id);await section.scrollIntoViewIfNeeded();await expect(section.locator('h2')).toBeVisible();
-  expect(await section.locator('h2').evaluate(e=>Number(getComputedStyle(e.parentElement).opacity))).toBe(1);
+  await expect.poll(()=>section.locator('h2').evaluate(e=>Number(getComputedStyle(e.parentElement).opacity))).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  }
  await page.locator('footer').scrollIntoViewIfNeeded();expect(errors).toEqual([]);
@@ -39,12 +39,12 @@ test('skills, filters, dialog keyboard, resume, email and back-to-top',async({pa
 
 test('navigation and mobile menu keyboard',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
- await page.getByRole('button',{name:'Selected Works',exact:true}).click();await expect(page.locator('#projects h2')).toBeInViewport();
+ await page.getByRole('button',{name:'View projects',exact:true}).click();await expect(page.locator('#projects h2')).toBeInViewport();
  await page.evaluate(()=>scrollTo(0,0));const toggle=page.getByRole('button',{name:'Toggle menu'});await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await page.keyboard.press('Escape');await expect(toggle).toBeFocused();await expect(toggle).toHaveAttribute('aria-expanded','false');
  for(const [label,id] of [['About','about'],['Skills','skills'],['Works','projects'],['Trajectory','experience'],['Credentials','achievements'],['Contact','contact']]){
   await page.evaluate(()=>scrollTo(0,0));await toggle.click();await page.locator('#mobile-navigation').getByRole('link',{name:new RegExp(label,'i')}).click();await expect(page.locator('#'+id+' h2')).toBeInViewport();await expect(toggle).toHaveAttribute('aria-expanded','false');
  }
- await page.evaluate(()=>scrollTo(0,0));await page.locator('.hero-cta-row').getByRole('button',{name:'Initiate Inquiry'}).click();await expect(page.locator('#contact h2')).toBeInViewport();
+ await page.evaluate(()=>scrollTo(0,0));await page.locator('.hero-cta-row').getByRole('button',{name:'Get in touch'}).click();await expect(page.locator('#contact h2')).toBeInViewport();
  await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>scrollTo(0,0));await page.getByRole('button',{name:'Inquire',exact:true}).click();await expect(page.locator('#contact h2')).toBeInViewport();
 });
 test('content stays visible when observers never fire',async({page})=>{

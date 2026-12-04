@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test'
+
+test('featured live project, recognition details, and mobile controls remain usable', async ({ page }) => {
+  await page.goto('/')
+  const featured = page.locator('.project-featured')
+  await expect(featured.getByRole('heading')).toContainText('ScamShield')
+  await expect(featured.getByRole('link', { name: 'View live demo' })).toHaveAttribute('href', 'https://scam-shield-gules.vercel.app/')
+  const screenshot = featured.locator('img')
+  await screenshot.scrollIntoViewIfNeeded()
+  await expect.poll(() => screenshot.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true)
+  const details = page.locator('.credential-evidence').first()
+  await details.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(details).toHaveAttribute('open', '')
+  await expect(details.locator('p')).toBeVisible()
+  await expect(page.locator('.experience-timeline .exp-entry')).toHaveCount(4)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const effects = page.locator('.effects-toggle')
+  await expect(effects).toHaveCSS('position', 'static')
+  await effects.click()
+  await expect(effects).toHaveAttribute('aria-pressed', 'false')
+})

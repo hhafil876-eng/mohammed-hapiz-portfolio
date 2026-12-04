@@ -1,0 +1,6 @@
+﻿import {chromium} from '@playwright/test';import fs from 'node:fs';
+const browser=await chromium.launch({channel:'chrome',headless:true});const context=await browser.newContext({viewport:{width:1366,height:768}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['warning','error'].includes(m.type()))errors.push(m.text())});await page.goto('http://127.0.0.1:4173');await page.waitForTimeout(1800);const shots=[];
+for(const progress of [0,.22,.42,.60,.80,.97]){
+ await page.evaluate(p=>{const root=document.querySelector('.cinema');window.scrollTo({top:root.offsetTop+(root.offsetHeight-root.querySelector('.cinema-screen').offsetHeight)*p,behavior:'instant'})},progress);await page.waitForTimeout(900);shots.push(await page.locator('.cinema').evaluate(e=>({stage:e.dataset.stage,progress:e.dataset.progress,mode:e.dataset.mode,ready:e.dataset.ready,rect:e.querySelector('.cinema-screen').getBoundingClientRect().toJSON(),time:e.querySelector('video').currentTime,duration:e.querySelector('video').duration})));await page.screenshot({path:`qa/jarvis/stage-${progress}.png`});
+}
+console.log(JSON.stringify({shots,errors},null,2));fs.writeFileSync('qa/jarvis/initial-inspection.json',JSON.stringify({shots,errors},null,2));await browser.close();

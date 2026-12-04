@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform, useInView, useReducedMotion } from 'framer-motion'
 import { Users, Lightbulb, Heart, Building2, Calendar } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
 
@@ -67,99 +65,78 @@ const EXPERIENCES = [
 ]
 
 export default function Experience() {
-  const sectionRef = useRef(null)
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start 80%', 'end 20%'] })
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
-  const reduced = useReducedMotion()
-  const isInView = useInView(sectionRef, { once: true, margin: '-80px' })
-
   return (
-    <section ref={sectionRef} className="experience-section" aria-label="Experience and Trajectory">
-
-      {/* ── HEADER ── */}
-      <motion.div
-        className="exp-header"
-        initial={false}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8 }}
-      >
-        <span className="section-eyebrow">Professional Trajectory</span>
-        <h2 className="exp-title">
-          <span className="exp-title-num">04</span>
-          <span>Experience &amp; <em>Impact</em></span>
+    <div className="section-wrap border-t border-white/[0.06]">
+      {/* Section Header */}
+      <div className="mb-10 reveal-box">
+        <span className="section-eyebrow">04 · Professional Trajectory</span>
+        <h2 className="section-heading">
+          Experience &amp; <em>Impact</em>
         </h2>
-      </motion.div>
-
-      {/* ── TIMELINE ── */}
-      <div className="exp-timeline">
-        {/* Animated vertical track */}
-        <div className="exp-track" aria-hidden="true">
-          <div className="exp-track-bg" />
-          {!reduced && (
-            <motion.div className="exp-track-fill" style={{ height: lineHeight }} />
-          )}
-        </div>
-
-        {/* Experience entries */}
-        <div className="exp-entries">
-          {EXPERIENCES.map((exp, i) => {
-            const Icon = exp.icon
-            return (
-              <motion.div
-                key={exp.org}
-                className="exp-entry"
-                initial={false}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.7, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {/* Timeline node */}
-                <div className="exp-node" aria-hidden="true">
-                  <div className="exp-node-inner">
-                    <Icon size={14} />
-                  </div>
-                </div>
-
-                {/* Entry card — minimal architectural style */}
-                <div className="exp-card">
-                  <div className="exp-card-top">
-                    <div className="exp-num-block" aria-hidden="true">{exp.num}</div>
-                    <div className="exp-header-info">
-                      <div className="exp-role">{exp.role}</div>
-                      <div className="exp-org">{exp.org}</div>
-                    </div>
-                    <div className="exp-time">
-                      <Calendar size={11} aria-hidden="true" />
-                      <span>{exp.timeframe}</span>
-                    </div>
-                  </div>
-
-                  <div className="exp-type">{exp.type}</div>
-
-                  <p className="exp-summary">{exp.summary}</p>
-
-                  <ul className="exp-points" aria-label="Key contributions">
-                    {exp.points.map((pt, j) => (
-                      <li key={j} className="exp-point">
-                        <span className="exp-point-dash" aria-hidden="true">—</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="exp-skills">
-                    {exp.skills.map(s => (
-                      <span key={s} className="exp-skill-tag"
-                        onMouseEnter={() => cyberAudio.playHover()}
-                      >{s}</span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
       </div>
-    </section>
+
+      {/* 2x2 Plain Box Grid */}
+      <div className="experience-timeline">
+        {EXPERIENCES.map((exp) => {
+          const Icon = exp.icon
+          return (
+            <article
+              key={exp.org}
+              className="exp-entry timeline-entry p-6 sm:p-7 flex flex-col justify-between gap-5 reveal-box group"
+              data-step={exp.num}
+            >
+              <div>
+                {/* Top Row */}
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#181B21] border border-white/10 group-hover:border-[#FFD600]/45 flex items-center justify-center text-[#FFD600] transition-colors flex-shrink-0">
+                      <Icon size={17} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="font-display font-bold text-lg text-[#F3F4F6] group-hover:text-white transition-colors">
+                        {exp.role}
+                      </h3>
+                      <div className="text-xs font-mono text-[#FFD600]">{exp.org}</div>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0D0F12] border border-white/[0.08] font-mono text-[11px] text-[#9CA3AF]">
+                    <Calendar size={11} className="text-[#FFD600]" aria-hidden="true" />
+                    <span>{exp.timeframe}</span>
+                  </span>
+                </div>
+
+                <div className="font-mono text-[11px] uppercase tracking-wider text-[#717784] mb-3">
+                  {exp.num} · {exp.type}
+                </div>
+
+                <p className="text-sm text-[#9CA3AF] leading-relaxed mb-4">{exp.summary}</p>
+
+                <ul className="space-y-2" aria-label="Key contributions">
+                  {exp.points.map((pt, j) => (
+                    <li key={j} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#D1D5DB]">
+                      <span className="text-[#FFD600] font-mono flex-shrink-0" aria-hidden="true">—</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="pt-4 border-t border-white/[0.08] flex flex-wrap gap-1.5">
+                {exp.skills.map((s) => (
+                  <span
+                    key={s}
+                    onMouseEnter={() => cyberAudio.playHover()}
+                    className="pro-tag"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </div>
   )
 }

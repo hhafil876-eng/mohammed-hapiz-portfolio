@@ -3,9 +3,7 @@
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
       "C:\\Users\\ADMIN\\mohammed-hapiz-portfolio-new\\node_modules\\@playwright\\test\\cli.js",
-      "test",
-      "--grep",
-      "layout|accessibility|skills, filters"
+      "test"
     ],
     "configFile": "C:\\Users\\ADMIN\\mohammed-hapiz-portfolio-new\\playwright.config.js",
     "rootDir": "C:/Users/ADMIN/mohammed-hapiz-portfolio-new/tests",
@@ -57,7 +55,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 45000,
         "use": {
-          "baseURL": "http://127.0.0.1:4173",
+          "baseURL": "http://127.0.0.1:5179",
           "channel": "chrome",
           "headless": true
         },
@@ -93,6 +91,82 @@
   },
   "suites": [
     {
+      "title": "cursor.spec.js",
+      "file": "cursor.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "cursor responds to controls and restores native input and keyboard pointers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5797,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:40:38.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "913e10fef4b6a9409b09-2eac4a8a56a760232bb2",
+          "file": "cursor.spec.js",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "touch devices keep the native cursor",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2309,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:40:44.495Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "913e10fef4b6a9409b09-dcc5188aeba236af823e",
+          "file": "cursor.spec.js",
+          "line": 29,
+          "column": 1
+        }
+      ]
+    },
+    {
       "title": "portfolio.spec.js",
       "file": "portfolio.spec.js",
       "column": 0,
@@ -114,12 +188,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2630,
+                  "duration": 5052,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:27.971Z",
+                  "startTime": "2026-12-02T08:40:47.490Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -148,12 +222,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1851,
+                  "duration": 6048,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:30.899Z",
+                  "startTime": "2026-12-02T08:40:52.607Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -182,12 +256,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2666,
+                  "duration": 8461,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:32.776Z",
+                  "startTime": "2026-12-02T08:40:58.700Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -216,12 +290,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1847,
+                  "duration": 4925,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:35.464Z",
+                  "startTime": "2026-12-02T08:41:07.209Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -250,12 +324,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2833,
+                  "duration": 9965,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:37.332Z",
+                  "startTime": "2026-12-02T08:41:12.272Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -284,12 +358,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3405,
+                  "duration": 5959,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:40.183Z",
+                  "startTime": "2026-12-02T08:41:22.288Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -318,12 +392,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5050,
+                  "duration": 9229,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:43.604Z",
+                  "startTime": "2026-12-02T08:41:28.303Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -352,12 +426,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1781,
+                  "duration": 4994,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:48.673Z",
+                  "startTime": "2026-12-02T08:41:37.577Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -386,12 +460,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3590,
+                  "duration": 9590,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:50.479Z",
+                  "startTime": "2026-12-02T08:41:42.623Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -420,12 +494,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1747,
+                  "duration": 7914,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:54.085Z",
+                  "startTime": "2026-12-02T08:41:52.335Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -437,6 +511,244 @@
           "file": "portfolio.spec.js",
           "line": 5,
           "column": 100
+        },
+        {
+          "title": "validation, pending, confirmed success, reset and duplicate guard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6031,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:00.423Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-877ec86e5592970b3182",
+          "file": "portfolio.spec.js",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "form server and retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5573,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:06.638Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-fa438f447ef31fc4ae70",
+          "file": "portfolio.spec.js",
+          "line": 22,
+          "column": 86
+        },
+        {
+          "title": "form network and retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10358,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:12.388Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-2680aa19f8f41c8f9ce2",
+          "file": "portfolio.spec.js",
+          "line": 22,
+          "column": 86
+        },
+        {
+          "title": "form timeout and retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23256,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:22.918Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-30d86251137eb5f17a80",
+          "file": "portfolio.spec.js",
+          "line": 22,
+          "column": 86
+        },
+        {
+          "title": "form invalid-confirmation and retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2771,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:46.411Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-ea0e92f5b8805add1a33",
+          "file": "portfolio.spec.js",
+          "line": 22,
+          "column": 86
+        },
+        {
+          "title": "form validation and retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2529,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:49.262Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-b52d81d4668bef1aa9be",
+          "file": "portfolio.spec.js",
+          "line": 22,
+          "column": 86
+        },
+        {
+          "title": "server validates, guards configuration, and handles provider responses without email",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 62,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:51.850Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-a6db239d3999b40ed16e",
+          "file": "portfolio.spec.js",
+          "line": 26,
+          "column": 1
         },
         {
           "title": "skills, filters, dialog keyboard, resume, email and back-to-top",
@@ -454,12 +766,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4010,
+                  "duration": 6865,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:55.852Z",
+                  "startTime": "2026-12-02T08:42:51.956Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -470,6 +782,74 @@
           "id": "1e37615933ad85f00b37-563388c65493f2dd5315",
           "file": "portfolio.spec.js",
           "line": 33,
+          "column": 1
+        },
+        {
+          "title": "navigation and mobile menu keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5541,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:42:58.911Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-fb996cfa582885199aff",
+          "file": "portfolio.spec.js",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "content stays visible when observers never fire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2904,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T08:43:04.538Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e37615933ad85f00b37-8f9450eee64cb045b296",
+          "file": "portfolio.spec.js",
+          "line": 50,
           "column": 1
         },
         {
@@ -488,12 +868,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5064,
+                  "duration": 6720,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:19:59.881Z",
+                  "startTime": "2026-12-02T08:43:07.513Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -522,12 +902,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2909,
+                  "duration": 6718,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T15:20:04.964Z",
+                  "startTime": "2026-12-02T08:43:14.291Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -545,9 +925,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-25T15:19:27.368Z",
-    "duration": 40786.79,
-    "expected": 13,
+    "startTime": "2026-12-02T08:40:35.566Z",
+    "duration": 165961.205,
+    "expected": 24,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

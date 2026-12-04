@@ -26,7 +26,7 @@ export default {
           elevated: '#24272D',
           stone: '#101114',
           border: 'rgba(192, 192, 192, 0.14)',
-          borderHover: 'rgba(255, 214, 0, 0.45)',
+          borderHover: 'rgba(0, 229, 255, 0.45)',
           silver: '#C0C0C0',
           muted: '#A9AFB8',
           platinum: '#E5E7EB',
@@ -45,15 +45,15 @@ export default {
           900: '#24272D',
         },
         yellow: {
-          electric: '#FFD600', // Primary energy accent
-          celestial: '#FFE45C',// Corona / hover tone
+          electric: '#00E5FF', // Primary energy accent
+          celestial: '#7DF9FF',// Corona / hover tone
           gold: '#B99A00',     // Deep ancient gold
-          glow: 'rgba(255, 214, 0, 0.35)',
-          subtle: 'rgba(255, 214, 0, 0.08)',
+          glow: 'rgba(0, 229, 255, 0.35)',
+          subtle: 'rgba(0, 229, 255, 0.08)',
         },
         gold: {
           DEFAULT: '#B99A00',
-          light: '#FFE45C',
+          light: '#7DF9FF',
           deep: '#8C7400',
         },
         // Unified semantic tokens
@@ -63,12 +63,12 @@ export default {
           surface: '#17191D',
           hover: '#24272D',
           border: 'rgba(192, 192, 192, 0.14)',
-          borderGold: 'rgba(255, 214, 0, 0.4)',
+          borderGold: 'rgba(0, 229, 255, 0.4)',
           text: '#E5E7EB',
           muted: '#A9AFB8',
           steel: '#777D85',
-          accent: '#FFD600',
-          accentHover: '#FFE45C',
+          accent: '#00E5FF',
+          accentHover: '#7DF9FF',
           gold: '#B99A00',
         },
       },
