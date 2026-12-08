@@ -1,44 +1,37 @@
-import SignalPath from './SignalPath'
+import { validateInquiry } from '../utils/inquiry'
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Linkedin, Github, MapPin, CheckCircle2, AlertCircle, Mail, MessageSquare, Copy, Check, ArrowUpRight, Send, Code } from 'lucide-react'
-import TiltCard from './TiltCard'
+import { Linkedin, Github, MapPin, CheckCircle2, AlertCircle, Mail, Copy, Check, ArrowUpRight, Send, Code } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
 
 const CHANNELS = [
   {
     icon: Linkedin,
-    label: 'LinkedIn Network',
+    label: 'LinkedIn',
     value: 'Mohammad Hapiz',
-    sub: 'Professional connections & trajectory',
     href: 'https://www.linkedin.com/in/mohammad-hapiz-4a692429a/',
   },
   {
     icon: Github,
-    label: 'GitHub Repositories',
+    label: 'GitHub',
     value: 'hhafil876-eng',
-    sub: 'Source code, projects & open source',
     href: 'https://github.com/hhafil876-eng',
   },
   {
     icon: Code,
-    label: 'LeetCode Profile',
+    label: 'LeetCode',
     value: 'hafiz876',
-    sub: 'Data structures & problem solving',
     href: 'https://leetcode.com/u/hafiz876',
   },
   {
     icon: Mail,
-    label: 'Direct Email',
+    label: 'Email',
     value: 'hhafil876@gmail.com',
-    sub: 'Primary vector for direct communications',
     href: 'mailto:hhafil876@gmail.com',
   },
   {
     icon: MapPin,
-    label: 'Location & Availability',
-    value: 'Kundapura, Karnataka, India',
-    sub: 'Open for remote & on-site opportunities',
+    label: 'Location',
+    value: 'Kundapura, Karnataka · Remote Ready',
     href: null,
   },
 ]
@@ -50,51 +43,28 @@ export default function Contact() {
   const [sent, setSent] = useState(false)
   const [submissionError, setSubmissionError] = useState(null)
   const [copied, setCopied] = useState(false)
-  const [copiedDraft, setCopiedDraft] = useState(false)
+  const [copyError, setCopyError] = useState('')
 
   const pending = useRef(null)
   const feedback = useRef(null)
   useEffect(() => () => pending.current?.abort(), [])
   useEffect(() => { feedback.current?.focus() }, [sent, submissionError])
 
-  const validate = () => {
-    const errs = {}
-    const trimmedName = form.name.trim()
-    const trimmedEmail = form.email.trim()
-    const trimmedMsg = form.message.trim()
-
-    if (!trimmedName || trimmedName.length < 2) {
-      errs.name = 'Please provide your name or organization (minimum 2 characters).'
-    }
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      errs.email = 'Please provide a valid email address.'
-    }
-    if (!trimmedMsg || trimmedMsg.length < 10) {
-      errs.message = 'Please provide inquiry details (minimum 10 characters).'
-    }
-    return errs
-  }
+  const validate = () => validateInquiry(form).errors
 
   const onChange = (e) => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: null }))
-    }
-    if (submissionError) {
-      setSubmissionError(null)
-    }
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }))
+    if (submissionError) setSubmissionError(null)
   }
 
   const onSubmit = async (e) => {
     e.preventDefault()
     if (pending.current) return
     cyberAudio.playClick()
-
-    // Bot honeypot detection
     if (form._honey) {
-      setSubmissionError('Unable to accept this submission. Use the email option below.')
+      setSubmissionError('Unable to process this submission.')
       return
     }
 
@@ -110,33 +80,31 @@ export default function Contact() {
     const timeout = setTimeout(() => controller.abort(), 20000)
     setTransmitting(true)
     setSubmissionError(null)
-    const key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
-    const subject = 'Portfolio Inquiry from ' + form.name.trim()
-    const fields = { name: form.name.trim(), email: form.email.trim(), message: form.message.trim() }
+
     try {
-      const response = await fetch(key ? 'https://api.web3forms.com/submit' : 'https://formsubmit.co/ajax/hhafil876@gmail.com', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         signal: controller.signal,
-        headers: { Accept: 'application/json' },
-        body: new URLSearchParams({
-          ...fields,
-          ...(key ? { access_key: key, subject, replyto: fields.email } : { _subject: subject, _template: 'table', _captcha: 'false' }),
-        }),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...validateInquiry(form).fields, _honey: form._honey }),
       })
       const data = await response.json().catch(() => null)
-      const reason = typeof data?.message === 'string' ? data.message : ''
-      if (/activat|confirm your email/i.test(reason)) {
-        setSubmissionError('The mailbox requires activation. Please use the email option below.')
-      } else if (response.ok && (data?.success === true || data?.success === 'true')) {
+      if (response.ok && data?.success === true) {
         setSent(true)
-        cyberAudio.playTransmit()
+        setForm({ name: '', email: '', message: '', _honey: '' })
+        cyberAudio.playTransmit?.()
       } else {
-        setSubmissionError(reason || (response.ok ? 'The provider returned an unrecognized confirmation.' :
-          'The email service returned HTTP ' + response.status + '. Please try again later.'))
+        if (data?.errors) setErrors(data.errors)
+        setSubmissionError(
+          data?.message || 'The server did not confirm acceptance. Please retry or open your email app.'
+        )
       }
     } catch {
-      setSubmissionError(controller.signal.aborted ? 'The service timed out. Delivery is unconfirmed. Your draft is saved here.' :
-        'The browser could not confirm a response from the email service. Check your connection or use the email option below.')
+      setSubmissionError(
+        controller.signal.aborted
+          ? 'Request timed out. Please try again or use the email link.'
+          : 'Network error. Check your connection or use the email link below.'
+      )
     } finally {
       clearTimeout(timeout)
       pending.current = null
@@ -144,19 +112,15 @@ export default function Contact() {
     }
   }
 
-  const copyEmail = () => {
-    cyberAudio.playClick()
-    navigator.clipboard.writeText('hhafil876@gmail.com')
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2400)
-  }
-
-  const copyDraft = () => {
-    cyberAudio.playClick()
-    const draft = `Subject: Portfolio Inquiry - ${form.name || 'Collaboration'}\n\nFrom: ${form.name || 'Colleague'} (${form.email || 'No email provided'})\n\nMessage:\n${form.message || 'I would like to connect regarding an engineering opportunity.'}`
-    navigator.clipboard.writeText(draft)
-    setCopiedDraft(true)
-    setTimeout(() => setCopiedDraft(false), 2400)
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('hhafil876@gmail.com')
+      setCopied(true)
+      setCopyError('')
+      setTimeout(() => setCopied(false), 2400)
+    } catch {
+      setCopyError('Copy unavailable. Select the email address above to copy it.')
+    }
   }
 
   const mailtoLink = `mailto:hhafil876@gmail.com?subject=${encodeURIComponent(
@@ -166,313 +130,266 @@ export default function Contact() {
   )}`
 
   return (
-    <div className="section-padding relative px-6 sm:px-12 overflow-hidden">
-      <div className="max-w-6xl mx-auto relative z-10">
+    <div className="section-wrap border-t border-white/[0.06]">
+      {/* Header */}
+      <div className="mb-10 reveal-box">
+        <span className="section-eyebrow">06 · Collaboration Portal</span>
+        <h2 className="section-heading">
+          Let’s build <em>something useful.</em>
+        </h2>
+        <p className="section-lead">
+          Looking for a developer or a creative collaborator? I’m open to software engineering roles,
+          internships, AI prototypes, and creative technology projects. Tell me what you’re working on.
+        </p>
+      </div>
 
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mb-16"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <SignalPath />
-            <span className="text-[11px] font-medium tracking-[0.2em] text-[#FFD600] uppercase font-mono">
-              Direct Inquiries &amp; Channels
-            </span>
-          </div>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">
-            Initiate <span className="yellow-text-gradient">Collaboration</span>
-          </h2>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-12 gap-10 items-start">
-          
-          {/* Left Column: Direct Inbound Channels (5 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-5 space-y-4"
-          >
-            <div className="p-7 rounded-3xl bg-[#2B2E34]/80 border border-[#C0C0C0]/20 backdrop-blur-xl shadow-sm mb-6">
-              <h3 className="font-display font-bold text-xl text-white mb-2">
-                Let's Build Something Exceptional
-              </h3>
-              <p className="text-xs sm:text-sm text-silver-300 leading-relaxed font-normal">
-                Available for full-time software engineering roles, technical internships, AI system prototypes, and creative technology engagements.
-              </p>
-            </div>
-
-            {/* Channels List */}
-            <div className="space-y-3">
-              {CHANNELS.map((ch, idx) => {
-                const Icon = ch.icon
-                const isActionable = Boolean(ch.href)
-
-                const content = (
-                  <div className="flex items-center justify-between p-4 rounded-2xl bg-[#2B2E34]/60 border border-[#C0C0C0]/15 hover:border-[#FFD600]/40 transition-all group">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-xl bg-[#17191D] border border-[#C0C0C0]/20 flex items-center justify-center text-[#FFD600] group-hover:scale-105 group-hover:border-[#FFD600]/40 transition-all flex-shrink-0 shadow-sm">
-                        <Icon size={18} />
-                      </div>
-                      <div>
-                        <div className="text-[10px] uppercase font-mono text-silver-500 tracking-wider">
-                          {ch.label}
-                        </div>
-                        <div className="text-sm font-semibold text-white group-hover:text-[#FFE45C] transition-colors">
-                          {ch.value}
-                        </div>
-                        <div className="text-[11px] text-silver-400">
-                          {ch.sub}
-                        </div>
-                      </div>
-                    </div>
-
-                    {isActionable && (
-                      <ArrowUpRight size={15} className="text-silver-500 group-hover:text-[#FFD600] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0" />
-                    )}
-                  </div>
-                )
-
-                if (isActionable) {
-                  return (
-                    <a
-                      key={idx}
-                      href={ch.href}
-                      target={ch.href.startsWith('mailto:') ? '_self' : '_blank'}
-                      rel="noopener noreferrer"
-                      onClick={() => cyberAudio.playClick()}
-                      onMouseEnter={() => cyberAudio.playHover()}
-                      className="block cursor-pointer"
-                    >
-                      {content}
-                    </a>
-                  )
-                }
-
-                return <div key={idx}>{content}</div>
-              })}
-            </div>
-
-            {/* Quick Copy Email Button */}
-            <div className="pt-2">
-              <button
-                onClick={copyEmail}
-                onMouseEnter={() => cyberAudio.playHover()}
-                className="w-full py-3 rounded-2xl bg-[#2B2E34]/80 border border-[#C0C0C0]/20 hover:border-[#FFD600]/50 text-silver-300 hover:text-white flex items-center justify-center gap-2 text-xs font-mono transition-all cursor-pointer shadow-sm"
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Channel Boxes */}
+        <div className="lg:col-span-5 flex flex-col gap-3 reveal-box">
+          {CHANNELS.map((ch, i) => {
+            const Icon = ch.icon
+            const content = (
+              <div
+                onMouseEnter={() => ch.href && cyberAudio.playHover()}
+                className={`pro-box p-4 flex items-center justify-between gap-3 group ${
+                  ch.href ? 'cursor-pointer' : ''
+                }`}
               >
-                {copied ? (
-                  <>
-                    <Check size={14} className="text-[#FFD600]" />
-                    <span className="text-[#FFD600]">hhafil876@gmail.com Copied to Clipboard</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} className="text-silver-400" />
-                    <span>Copy hhafil876@gmail.com</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Interactive Form & Message Dispatch (7 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="lg:col-span-7"
-          >
-            <TiltCard
-              maxTilt={3}
-              scale={1.008}
-              className="p-8 sm:p-10 hover:border-[#FFD600]/30"
-            >
-              {sent ? (
-                <div ref={feedback} tabIndex={-1} role="status" className="py-12 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-[#FFD600]/15 border border-[#FFD600]/40 text-[#FFD600] flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(255,214,0,0.3)]">
-                    <CheckCircle2 size={28} />
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#181B21] border border-white/10 group-hover:border-[#FFD600]/45 flex items-center justify-center text-[#FFD600] flex-shrink-0 transition-colors">
+                    <Icon size={16} aria-hidden="true" />
                   </div>
-                  <h3 className="font-display font-bold text-2xl text-white">
-                    Transmission Dispatched
-                  </h3>
-                  <p className="text-sm text-silver-300 max-w-md mx-auto leading-relaxed">
-                    Thank you for reaching out. The email service accepted your inquiry.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSent(false)
-                      setForm({ name: '', email: '', message: '', _honey: '' })
-                    }}
-                    className="ui-btn-secondary px-6 py-2.5 text-xs rounded-full cursor-pointer mt-4"
-                  >
-                    Send Another Transmission
-                  </button>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#9CA3AF]">
+                      {ch.label}
+                    </div>
+                    <div className="text-sm font-medium text-[#F3F4F6] break-words">
+                      {ch.value}
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <form aria-busy={transmitting} onSubmit={onSubmit} noValidate className="space-y-6">
-                  {/* Honeypot for spam bot mitigation */}
-                  <input
-                    type="text"
-                    name="_honey"
-                    value={form._honey}
-                    onChange={onChange}
-                    className="hidden"
-                    tabIndex="-1"
-                    autoComplete="off"
+                {ch.href && (
+                  <ArrowUpRight
+                    size={15}
+                    className="text-[#717784] group-hover:text-[#FFD600] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0"
                     aria-hidden="true"
                   />
+                )}
+              </div>
+            )
 
-                  {/* Name Input */}
+            return ch.href ? (
+              <a
+                key={i}
+                href={ch.href}
+                target={ch.href.startsWith('mailto') ? '_self' : '_blank'}
+                rel="noopener noreferrer"
+                onClick={() => cyberAudio.playClick()}
+                aria-label={`${ch.label}: ${ch.value}`}
+              >
+                {content}
+              </a>
+            ) : (
+              <div key={i}>{content}</div>
+            )
+          })}
+
+          <button
+            type="button"
+            onClick={copyEmail}
+            onMouseEnter={() => cyberAudio.playHover()}
+            className="pro-btn-secondary w-full mt-1"
+            aria-label="Copy email address to clipboard"
+          >
+            {copied ? (
+              <>
+                <Check size={14} className="text-[#FFD600]" />
+                <span>Copied to clipboard</span>
+              </>
+            ) : (
+              <>
+                <Copy size={14} className="text-[#9CA3AF]" />
+                <span>Copy Email Address</span>
+              </>
+            )}
+          </button>
+          <p role="status" className="text-xs text-[#9CA3AF]">
+            {copyError}
+          </p>
+          <a href="/assets/mohammed-hapiz-resume.pdf" download="Mohammed_Hapiz_Resume.pdf" className="pro-btn-secondary">Download my résumé <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+
+        {/* Right: Plain Form Box */}
+        <div className="contact-form-col lg:col-span-7 pro-box-static p-6 sm:p-8 focus-within:border-[#FFD600]/45 transition-colors reveal-box">
+          {sent ? (
+            <div ref={feedback} tabIndex={-1} role="status" className="py-10 text-center flex flex-col items-center">
+              <div className="w-14 h-14 rounded-2xl bg-[#FFD600]/12 border border-[#FFD600]/30 flex items-center justify-center text-[#FFD600] mb-4">
+                <CheckCircle2 size={28} aria-hidden="true" />
+              </div>
+              <h3 className="font-display font-bold text-2xl text-[#F3F4F6]">Enquiry Accepted</h3>
+              <p className="text-sm text-[#9CA3AF] mt-2 max-w-sm">
+                Thank you for reaching out. I&apos;ll respond as soon as possible.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSent(false)
+                  setForm({ name: '', email: '', message: '', _honey: '' })
+                }}
+                className="pro-btn-primary mt-6"
+              >
+                Send Another Message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} noValidate aria-busy={transmitting} className="space-y-5">
+              <input
+                type="text"
+                name="_honey"
+                value={form._honey}
+                onChange={onChange}
+                className="hidden"
+                tabIndex="-1"
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#D1D5DB] mb-2"
+                >
+                  Name / Organization <span className="text-[#FFD600]" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={onChange}
+                  placeholder="Your name or company"
+                  disabled={transmitting}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'err-name' : undefined}
+                  required
+                  className={`w-full px-4 py-3 rounded-xl bg-[#0D0F12] border text-sm text-[#F3F4F6] placeholder-[#717784] outline-none transition-colors ${
+                    errors.name ? 'border-red-500' : 'border-white/10 focus:border-[#FFD600]'
+                  }`}
+                />
+                {errors.name && (
+                  <p id="err-name" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle size={12} />
+                    <span>{errors.name}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#D1D5DB] mb-2"
+                >
+                  Email Address <span className="text-[#FFD600]" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={onChange}
+                  placeholder="name@company.com"
+                  disabled={transmitting}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'err-email' : undefined}
+                  required
+                  className={`w-full px-4 py-3 rounded-xl bg-[#0D0F12] border text-sm text-[#F3F4F6] placeholder-[#717784] outline-none transition-colors ${
+                    errors.email ? 'border-red-500' : 'border-white/10 focus:border-[#FFD600]'
+                  }`}
+                />
+                {errors.email && (
+                  <p id="err-email" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle size={12} />
+                    <span>{errors.email}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#D1D5DB] mb-2"
+                >
+                  Message &amp; Scope <span className="text-[#FFD600]" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  value={form.message}
+                  onChange={onChange}
+                  placeholder="Describe the project, role, or collaboration you have in mind..."
+                  disabled={transmitting}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'err-message' : undefined}
+                  required
+                  className={`w-full px-4 py-3 rounded-xl bg-[#0D0F12] border text-sm text-[#F3F4F6] placeholder-[#717784] outline-none transition-colors resize-y ${
+                    errors.message ? 'border-red-500' : 'border-white/10 focus:border-[#FFD600]'
+                  }`}
+                />
+                {errors.message && (
+                  <p id="err-message" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle size={12} />
+                    <span>{errors.message}</span>
+                  </p>
+                )}
+              </div>
+
+              {submissionError && (
+                <div
+                  ref={feedback}
+                  role="alert"
+                  tabIndex={-1}
+                  className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-3 text-xs text-red-200"
+                >
+                  <AlertCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-wider text-silver-400 mb-2">
-                      Your Name or Organization <span className="text-[#FFD600]">*</span>
-                    </label>
-                    <input
-                      id="contact-name"
-                      disabled={transmitting} aria-invalid={Boolean(errors.name)}
-                      aria-describedby={errors.name ? 'error-name' : undefined}
-                      type="text"
-                      name="name"
-                      value={form.name}
-                      onChange={onChange}
-                      placeholder="e.g. Elena Rostova / Google Recruiter"
-                      required
-                      className={`w-full bg-[#17191D]/80 border rounded-2xl px-4 py-3.5 text-sm text-white placeholder-silver-600 focus:outline-none transition-all ${
-                        errors.name ? 'border-red-500/80 focus:ring-1 focus:ring-red-500' : 'border-[#C0C0C0]/20 focus:border-[#FFD600] focus:ring-1 focus:ring-[#FFD600]'
-                      }`}
-                    />
-                    {errors.name && (
-                      <p id="error-name" className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
-                        <AlertCircle size={12} />
-                        <span>{errors.name}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Email Input */}
-                  <div>
-                    <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-wider text-silver-400 mb-2">
-                      Email Address <span className="text-[#FFD600]">*</span>
-                    </label>
-                    <input
-                      id="contact-email"
-                      disabled={transmitting} aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? 'error-email' : undefined}
-                      type="email"
-                      name="email"
-                      value={form.email}
-                      onChange={onChange}
-                      placeholder="name@company.com"
-                      required
-                      className={`w-full bg-[#17191D]/80 border rounded-2xl px-4 py-3.5 text-sm text-white placeholder-silver-600 focus:outline-none transition-all ${
-                        errors.email ? 'border-red-500/80 focus:ring-1 focus:ring-red-500' : 'border-[#C0C0C0]/20 focus:border-[#FFD600] focus:ring-1 focus:ring-[#FFD600]'
-                      }`}
-                    />
-                    {errors.email && (
-                      <p id="error-email" className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
-                        <AlertCircle size={12} />
-                        <span>{errors.email}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Message Input */}
-                  <div>
-                    <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-wider text-silver-400 mb-2">
-                      Inquiry Details &amp; Project Scope <span className="text-[#FFD600]">*</span>
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      disabled={transmitting} aria-invalid={Boolean(errors.message)}
-                      aria-describedby={errors.message ? 'error-message' : undefined}
-                      rows={5}
-                      name="message"
-                      value={form.message}
-                      onChange={onChange}
-                      placeholder="Discuss an open engineering role, freelance project, architectural problem, or collaboration..."
-                      required
-                      className={`w-full bg-[#17191D]/80 border rounded-2xl px-4 py-3.5 text-sm text-white placeholder-silver-600 focus:outline-none transition-all resize-none ${
-                        errors.message ? 'border-red-500/80 focus:ring-1 focus:ring-red-500' : 'border-[#C0C0C0]/20 focus:border-[#FFD600] focus:ring-1 focus:ring-[#FFD600]'
-                      }`}
-                    />
-                    {errors.message && (
-                      <p id="error-message" className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
-                        <AlertCircle size={12} />
-                        <span>{errors.message}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Submission Error Banner & Graceful Fallbacks */}
-                  {submissionError && (
-                    <div ref={feedback} role="alert" tabIndex={-1} className="p-4 rounded-2xl bg-red-950/20 border border-red-500/30 text-xs text-red-300 space-y-3">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle size={15} className="text-red-400 flex-shrink-0 mt-0.5" />
-                        <span>{submissionError}</span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 pt-2 border-t border-red-500/20">
-                        <a
-                          href={mailtoLink}
-                          className="px-4 py-2 rounded-xl bg-white text-black font-semibold text-xs flex items-center gap-1.5 hover:bg-[#FFD600] transition-colors"
-                        >
-                          <Send size={12} />
-                          <span>Send via Email Client</span>
-                        </a>
-
-                        <button
-                          type="button"
-                          onClick={copyDraft}
-                          className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs flex items-center gap-1.5 transition-colors"
-                        >
-                          {copiedDraft ? (
-                            <>
-                              <Check size={12} className="text-[#FFD600]" />
-                              <span>Draft Copied!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={12} />
-                              <span>Copy Pre-filled Draft</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Submit Action */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <span className="text-[11px] text-silver-500 font-mono">
-                      Security: SSL Encrypted · Direct Routing
-                    </span>
-
-                    <button
-                      type="submit"
-                      disabled={transmitting}
-                      className="w-full sm:w-auto ui-btn-primary px-8 py-3.5 flex items-center justify-center gap-2 text-xs uppercase tracking-wider font-semibold cursor-pointer disabled:opacity-50"
+                    <p>{submissionError}</p>
+                    <a
+                      href={mailtoLink}
+                      className="inline-block mt-1.5 underline text-[#FFD600] hover:text-[#FFE45C]"
                     >
-                      {transmitting ? (
-                        <span>Transmitting Data...</span>
-                      ) : (
-                        <>
-                          <span>{submissionError ? 'Retry submission' : 'Transmit Message'}</span>
-                          <Send size={14} />
-                        </>
-                      )}
-                    </button>
+                      Open your email app
+                    </a>
                   </div>
-                </form>
+                </div>
               )}
-            </TiltCard>
-          </motion.div>
 
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                <a
+                  href={mailtoLink}
+                  className="text-xs font-mono text-[#9CA3AF] hover:text-[#FFD600] underline underline-offset-4 transition-colors"
+                >
+                  Open your email app
+                </a>
+
+                <button
+                  type="submit"
+                  disabled={transmitting}
+                  className="pro-btn-primary"
+                >
+                  {transmitting ? (
+                    <span>Transmitting…</span>
+                  ) : (
+                    <>
+                      <span>{submissionError ? 'Retry' : 'Send Message'}</span>
+                      <Send size={14} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

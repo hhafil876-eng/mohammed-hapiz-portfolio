@@ -44,7 +44,7 @@ export default function UltraInstinctAura() {
         maxRadius: Math.min(width, height) * (isMobile ? 0.35 : 0.45),
         opacity: 0.85,
         color: 'rgba(240, 246, 255, ',
-        edgeColor: 'rgba(255, 214, 0, ', // Electric Yellow accent
+        edgeColor: 'rgba(0, 229, 255, ', // Electric Yellow accent
       })
       const burstCount = isMobile ? 8 : 18
       for (let i = 0; i < burstCount; i++) {
@@ -85,7 +85,7 @@ export default function UltraInstinctAura() {
         if (r < 0.6) {
           this.color = [229, 231, 235] // Platinum/Silver
         } else if (r < 0.85) {
-          this.color = [255, 214, 0] // Electric Yellow
+          this.color = [0, 229, 255] // Electric Yellow
         } else {
           this.color = [192, 192, 192] // Metallic Silver
         }
@@ -155,7 +155,7 @@ export default function UltraInstinctAura() {
     const embers = Array.from({ length: emberCount }, () => new Ember())
 
     const waves = [
-      new AuraWave(['rgba(255, 214, 0, 0.03)', 'rgba(23, 25, 29, 0.3)'], 0.006, isMobile ? 90 : 130),
+      new AuraWave(['rgba(0, 229, 255, 0.03)', 'rgba(23, 25, 29, 0.3)'], 0.006, isMobile ? 90 : 130),
       new AuraWave(['rgba(229, 231, 235, 0.025)', 'rgba(52, 56, 64, 0.02)'], 0.01, isMobile ? 80 : 110),
     ]
 
@@ -186,7 +186,7 @@ export default function UltraInstinctAura() {
         ctx.lineWidth = 2.5
         if (!isMobile) {
           ctx.shadowBlur = 18
-          ctx.shadowColor = 'rgba(255, 214, 0, ' + sw.opacity + ')'
+          ctx.shadowColor = 'rgba(0, 229, 255, ' + sw.opacity + ')'
         }
         ctx.stroke()
         ctx.restore()

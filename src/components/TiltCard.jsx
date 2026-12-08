@@ -84,7 +84,7 @@ export default function TiltCard({
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300 z-30"
           style={{
-            background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 214, 0, 0.06) 30%, transparent 60%)`,
+            background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(255, 255, 255, 0.2) 0%, rgba(0, 229, 255, 0.06) 30%, transparent 60%)`,
             opacity: glarePos.opacity,
           }}
         />

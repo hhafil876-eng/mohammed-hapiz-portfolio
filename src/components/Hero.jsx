@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
-import { motion, useInView, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight, Copy, Check, FileDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, FileDown } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
-import { heroEntrance } from '../utils/motionVariants'
 
 const ROLES = [
   'Software Engineer & Full-Stack Developer',
@@ -10,261 +9,188 @@ const ROLES = [
   'Creative Technologist & Media Director',
 ]
 
-function Typewriter() {
-  const [idx, setIdx] = useState(0)
-  const [text, setText] = useState('')
-  const [del, setDel] = useState(false)
-  const [pause, setPause] = useState(false)
+function useTypewriter(words, enabled, speed = 60, deleteSpeed = 28, pause = 2200) {
+  const [display, setDisplay] = useState('')
+  const [wordIdx, setWordIdx] = useState(0)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
 
   useEffect(() => {
-    if (pause) {
-      const t = setTimeout(() => setPause(false), 2200)
+    if (!enabled) return
+    if (isPaused) {
+      const t = setTimeout(() => {
+        setIsPaused(false)
+        setIsDeleting(true)
+      }, pause)
       return () => clearTimeout(t)
     }
-    const word = ROLES[idx]
-    if (!del && text.length === word.length) {
-      setPause(true)
-      setDel(true)
+    const word = words[wordIdx]
+    if (!isDeleting && display.length === word.length) {
+      setIsPaused(true)
       return
     }
-    if (del && text.length === 0) {
-      setDel(false)
-      setIdx((i) => (i + 1) % ROLES.length)
+    if (isDeleting && display.length === 0) {
+      setIsDeleting(false)
+      setWordIdx((i) => (i + 1) % words.length)
       return
     }
-    const t = setTimeout(
-      () => setText(del ? text.slice(0, -1) : word.slice(0, text.length + 1)),
-      del ? 30 : 65
-    )
+    const t = setTimeout(() => {
+      setDisplay(isDeleting ? display.slice(0, -1) : word.slice(0, display.length + 1))
+    }, isDeleting ? deleteSpeed : speed)
     return () => clearTimeout(t)
-  }, [text, del, idx, pause])
+  }, [display, isDeleting, wordIdx, isPaused, words, speed, deleteSpeed, pause, enabled])
 
-  return (
-    <span className="relative font-medium text-silver-300 tracking-tight">
-      <span className="text-white font-semibold">{text}</span>
-      <span className="text-[#FFD600] animate-pulse ml-1 font-mono font-normal">|</span>
-    </span>
-  )
+  return display
 }
 
-export default function Hero() {
-  const [copied, setCopied] = useState(false)
+const METRICS = [
+  { val: '7.6', unit: 'CGPA', label: 'VTU Academic Rigor' },
+  { val: '06', unit: 'Systems', label: 'Engineered & Deployed' },
+  { val: '3+', unit: 'Years', label: 'Creative Media' },
+  { val: 'KA', unit: 'India', label: 'Karnataka · Remote Ready' },
+]
 
-  const scene = useRef(null)
-  const inView = useInView(scene)
-  const reduced = useReducedMotion()
+export default function Hero({ effectsEnabled }) {
+  const systemReduced = useReducedMotion()
+  const reduced = systemReduced || !effectsEnabled
+  const role = useTypewriter(ROLES, !reduced)
 
   const goto = (id) => {
     cyberAudio.playClick()
     document.querySelector(id)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
   }
 
-  const copyEmail = () => {
-    cyberAudio.playClick()
-    navigator.clipboard.writeText('hhafil876@gmail.com')
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2400)
-  }
 
-  // Mouse Parallax Physics for the Hero Portrait & 3D Lighting
-  const mouseX = useMotionValue(0)
-  const mouseY = useMotionValue(0)
-
-  const springConfig = { damping: 28, stiffness: 120 }
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4, -4]), springConfig)
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-4, 4]), springConfig)
-  const portraitX = useSpring(useTransform(mouseX, [-0.5, 0.5], [-8, 8]), springConfig)
-  const portraitY = useSpring(useTransform(mouseY, [-0.5, 0.5], [-8, 8]), springConfig)
-  const bgGlowX = useSpring(useTransform(mouseX, [-0.5, 0.5], [14, -14]), springConfig)
-  const bgGlowY = useSpring(useTransform(mouseY, [-0.5, 0.5], [14, -14]), springConfig)
-
-  const handleMouseMove = (e) => {
-    if (reduced || e.pointerType !== 'mouse') return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - rect.left) / rect.width - 0.5
-    const y = (e.clientY - rect.top) / rect.height - 0.5
-    mouseX.set(x)
-    mouseY.set(y)
-  }
-
-  const handleMouseLeave = () => {
-    mouseX.set(0)
-    mouseY.set(0)
-  }
+  const itemMotion = (delay = 0) =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] },
+        }
 
   return (
-    <div
-      ref={scene}
-      data-in-view={inView}
-      onPointerMove={handleMouseMove}
-      onPointerLeave={handleMouseLeave}
-      className="hero-scene relative min-h-[96vh] flex items-center justify-center pt-32 pb-20 px-6 sm:px-12 overflow-hidden"
-    >
-      {/* Background Soft Studio Ambiance with Yellow & Silver Accents */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <motion.div
-          style={{ x: bgGlowX, y: bgGlowY }}
-          className="absolute right-1/4 top-1/4 w-[480px] sm:w-[640px] h-[480px] sm:h-[640px] rounded-full bg-gradient-to-tr from-[#FFD600]/10 via-[#FFD600]/05 to-transparent blur-[120px] animate-aura-pulse"
-        />
-        <div className="absolute left-1/4 bottom-1/4 w-[400px] sm:w-[540px] h-[400px] sm:h-[540px] rounded-full bg-gradient-to-br from-[#C0C0C0]/08 via-[#343840]/20 to-transparent blur-[130px]" />
+    <div className="max-w-[1200px] mx-auto px-6 md:px-8 pt-28 sm:pt-32 pb-16 sm:pb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* Left: Typography, Actions & Bio */}
+        <div className="lg:col-span-7 flex flex-col items-start">
+          <motion.div
+            {...itemMotion(0.05)}
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#121418] border border-white/10 text-[11px] font-mono tracking-wider text-[#E5E7EB] mb-6"
+          >
+            <span className="live-dot" aria-hidden="true" />
+            <span>AVAILABLE FOR OPPORTUNITIES</span>
+          </motion.div>
+
+          <motion.h1
+            {...itemMotion(0.1)}
+            className="font-display font-bold tracking-tight text-[#F3F4F6] text-4xl sm:text-5xl lg:text-6xl leading-[1.05]"
+          >
+            Mohammed <span className="text-[#FFD600]">Hapiz</span>
+          </motion.h1>
+
+          <motion.div
+            {...itemMotion(0.16)}
+            className="mt-4 flex items-center gap-2 font-mono text-xs sm:text-sm text-[#D1D5DB] min-h-[1.5rem]"
+          >
+            <span className="sr-only">{ROLES[0]}</span>
+            <span className="text-[#FFD600]" aria-hidden="true">—</span>
+            <span aria-hidden="true">{reduced ? ROLES[0] : role || '\u00A0'}</span>
+            {!reduced && <span className="caret-blink text-[#FFD600]" aria-hidden="true">|</span>}
+          </motion.div>
+
+          <motion.p
+            {...itemMotion(0.22)}
+            className="hero-value mt-6 font-display text-2xl sm:text-3xl text-[#F3F4F6] leading-tight max-w-xl"
+          >
+            I build full-stack apps, practical AI tools, and stories that move.
+          </motion.p>
+          <p className="mt-4 text-sm text-[#9CA3AF] leading-relaxed max-w-lg">
+            Computer Science student at MIT Kundapura (VTU), combining software engineering,
+            generative AI, and hands-on creative production.
+          </p>
+
+          <motion.div
+            {...itemMotion(0.28)}
+            className="hero-cta-row mt-8 flex flex-wrap items-center gap-3"
+          >
+            <button
+              onClick={() => goto('#projects')}
+              onMouseEnter={() => cyberAudio.playHover()}
+              className="pro-btn-primary group"
+            >
+              <span>View projects</span>
+              <ArrowUpRight
+                size={16}
+                className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                aria-hidden="true"
+              />
+            </button>
+
+            <button
+              onClick={() => goto('#contact')}
+              onMouseEnter={() => cyberAudio.playHover()}
+              className="pro-btn-secondary"
+            >
+              <span>Get in touch</span>
+            </button>
+
+            <a
+              href="/assets/mohammed-hapiz-resume.pdf"
+              download="Mohammed_Hapiz_Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => cyberAudio.playClick()}
+              onMouseEnter={() => cyberAudio.playHover()}
+              className="pro-btn-secondary group"
+              title="Download Resume PDF"
+            >
+              <FileDown size={15} className="text-[#FFD600] group-hover:translate-y-0.5 transition-transform" aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+
+
+          </motion.div>
+
+
+        </div>
+
+        <div className="hero-portrait lg:col-span-5">
+          <img
+            src="/assets/hapiz-portrait.webp"
+            width="681"
+            height="1024"
+            alt="Mohammed Hapiz"
+            draggable={false}
+            fetchPriority="high"
+          />
+        </div>
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full">
-        <div className="hero-grid grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-
-          {/* ================= LEFT COLUMN: EDITORIAL BIO & ACTIONS (7 Cols) ================= */}
+      {/* Bottom Telemetry Strip — 4 Plain Metric Boxes */}
+      <div
+        className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4"
+        aria-label="Key metrics"
+      >
+        {METRICS.map((m, i) => (
           <motion.div
-            variants={heroEntrance}
-            initial="hidden"
-            animate="visible"
-            custom={0}
-            className="hero-copy lg:col-span-7 flex flex-col items-start text-left"
+            key={m.label}
+            {...itemMotion(0.3 + i * 0.05)}
+            onMouseEnter={() => cyberAudio.playHover()}
+            className="pro-box p-5 flex flex-col justify-between group"
           >
-            {/* Status Indicator */}
-            <div
-              onMouseEnter={() => cyberAudio.playHover()}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2B2E34]/80 border border-[#C0C0C0]/20 backdrop-blur-xl mb-7 shadow-sm"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFD600] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FFD600] shadow-[0_0_8px_#FFD600]" />
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-display font-bold text-2xl sm:text-3xl text-[#F3F4F6] group-hover:text-[#FFD600] transition-colors">
+                {m.val}
               </span>
-              <span className="text-[11px] font-medium tracking-[0.16em] text-silver-300 uppercase font-mono">
-                Available for Roles &amp; <span className="text-[#FFD600] font-semibold">Strategic Engineering</span>
+              <span className="font-mono text-xs text-[#FFD600] uppercase tracking-wider">
+                {m.unit}
               </span>
             </div>
-
-            {/* Main Name Heading */}
-            <div className="relative mb-5">
-              <h1 aria-label="Mohammed Hapiz" className="font-display font-extrabold text-5xl sm:text-7xl md:text-8xl tracking-tight leading-[1.02] text-white">
-                <span aria-hidden="true" className="name-line"><span>Mohammed</span></span>
-                <span aria-hidden="true" className="name-line"><span className="luxury-text-gradient">Hapiz</span></span>
-              </h1>
-            </div>
-
-            {/* Dynamic Role */}
-            <div className="min-h-14 sm:min-h-9 flex items-center text-lg sm:text-xl md:text-2xl mb-5 font-display">
-              <span className="sr-only">{ROLES[0]}</span>
-              <span aria-hidden="true">{reduced || !inView ? ROLES[0] : <Typewriter />}</span>
-            </div>
-
-            {/* Primary Value Proposition */}
-            <h2 className="text-xl sm:text-2xl text-silver-200 leading-snug mb-5 max-w-xl font-normal font-sans">
-              Building exceptional digital systems through{' '}
-              <span className="text-white font-medium">engineering</span>,{' '}
-              <span className="text-[#FFD600] font-semibold drop-shadow-[0_0_12px_rgba(255,214,0,0.3)]">creativity</span> &amp;{' '}
-              <span className="text-silver-100 font-medium">applied intelligence</span>.
-            </h2>
-
-            {/* Executive Bio */}
-            <p className="text-silver-400 text-sm sm:text-base leading-relaxed mb-8 max-w-xl font-normal">
-              Computer Science student at MIT Kundapura (VTU). Dedicated to architecting robust web
-              applications, integrating generative AI pipelines, and directing high-fidelity visual media.
-            </p>
-
-            {/* Action Controls */}
-            <div className="flex flex-wrap items-center gap-3 mb-10 w-full sm:w-auto">
-              <button
-                onClick={() => goto('#projects')}
-                onMouseEnter={() => cyberAudio.playHover()}
-                className="ui-btn-primary px-7 py-3.5 flex items-center justify-center gap-2 text-xs sm:text-sm tracking-wide uppercase cursor-pointer group"
-              >
-                <span>Selected Works</span>
-                <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </button>
-
-              <button
-                onClick={() => goto('#contact')}
-                onMouseEnter={() => cyberAudio.playHover()}
-                className="ui-btn-secondary px-6 py-3.5 flex items-center justify-center gap-2 text-xs sm:text-sm tracking-wide uppercase cursor-pointer"
-              >
-                <span>Initiate Inquiry</span>
-              </button>
-
-              <a
-                href="/assets/mohammed-hapiz-resume.pdf"
-                download="Mohammed_Hapiz_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => cyberAudio.playClick()}
-                onMouseEnter={() => cyberAudio.playHover()}
-                className="px-5 py-3.5 rounded-xl bg-[#2B2E34]/80 border border-[#C0C0C0]/25 hover:border-[#FFD600] text-silver-200 hover:text-white flex items-center justify-center gap-2 text-xs tracking-wider uppercase font-semibold transition-all cursor-pointer shadow-sm group"
-                title="Download Mohammed Hapiz Official Resume"
-              >
-                <FileDown size={15} className="text-[#FFD600] group-hover:scale-110 transition-transform" />
-                <span>Resume CV</span>
-              </a>
-
-              <button
-                onClick={copyEmail}
-                onMouseEnter={() => cyberAudio.playHover()}
-                className="px-4 py-3.5 rounded-xl bg-[#2B2E34]/60 border border-[#C0C0C0]/15 hover:border-[#FFD600]/50 text-silver-300 hover:text-white flex items-center gap-2 text-xs font-mono transition-all cursor-pointer"
-                title="Copy email to clipboard"
-              >
-                {copied ? (
-                  <>
-                    <Check size={14} className="text-[#FFD600]" />
-                    <span className="text-[#FFD600]">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} className="text-silver-400" />
-                    <span>Copy Email</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Verified Metrics Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-xl p-4 rounded-2xl bg-[#2B2E34]/80 border border-[#C0C0C0]/15 backdrop-blur-xl shadow-sm">
-              {[
-                { label: 'Academic Rigor', val: '7.6 CGPA', sub: 'MIT Kundapura (VTU)', isYellow: true },
-                { label: 'Creative Media', val: '3+ Years', sub: 'Production & Direction', isYellow: false },
-                { label: 'Artifacts', val: '06 Systems', sub: 'Engineered & Deployed', isYellow: true },
-                { label: 'Base', val: 'Karnataka', sub: 'Global Remote Ready', isYellow: false },
-              ].map((m, idx) => (
-                <div
-                  key={idx}
-                  onMouseEnter={() => cyberAudio.playHover()}
-                  className="p-2 transition-all text-left"
-                >
-                  <div className="text-[10px] uppercase tracking-wider text-silver-500 font-medium mb-0.5 font-mono">
-                    {m.label}
-                  </div>
-                  <div className={`font-display font-bold text-sm sm:text-base tracking-tight ${
-                    m.isYellow ? 'text-[#FFD600]' : 'text-white'
-                  }`}>
-                    {m.val}
-                  </div>
-                  <div className="text-[10px] text-silver-400 truncate mt-0.5">
-                    {m.sub}
-                  </div>
-                </div>
-              ))}
-            </div>
-
+            <span className="mt-1.5 text-xs text-[#9CA3AF] font-sans">{m.label}</span>
           </motion.div>
-
-          {/* ================= RIGHT COLUMN: PORTRAIT SHOWCASE (5 Cols) ================= */}
-          <motion.div
-            variants={heroEntrance}
-            initial="hidden"
-            animate="visible"
-            custom={2}
-            style={{ rotateX, rotateY }}
-            className="lg:col-span-5 relative flex items-center justify-center perspective-[1200px] select-none"
-          >
-            <div className="portrait-stage">
-              <div aria-hidden="true" className="portrait-orbit" />
-              <motion.div className="portrait-crop" style={{ x: portraitX, y: portraitY }}>
-                <img src="/assets/hapiz-portrait.webp" width="681" height="1024"
-                  alt="Mohammed Hapiz wearing a dark suit" fetchpriority="high" />
-              </motion.div>
-              <span className="portrait-label">AI &amp; Engineering</span>
-              <span className="portrait-label studio-label">H&amp;N Creations</span>
-            </div>
-          </motion.div>
-        </div>
+        ))}
       </div>
     </div>
   )

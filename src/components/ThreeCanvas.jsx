@@ -44,7 +44,7 @@ export default function ThreeCanvas() {
       const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
       grad.addColorStop(0, 'rgba(255, 255, 255, 1)')
       grad.addColorStop(0.2, 'rgba(240, 240, 240, 0.9)')
-      grad.addColorStop(0.5, 'rgba(255, 214, 0, 0.35)') // Electric Yellow
+      grad.addColorStop(0.5, 'rgba(0, 229, 255, 0.35)') // Electric Yellow
       grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
       ctx.fillStyle = grad
       ctx.beginPath()
@@ -78,7 +78,7 @@ export default function ThreeCanvas() {
         // Gradient color: Electric yellow center line fading to silver
         const distFromCenter = Math.abs(x) / (gridCols * gridSpacing * 0.5)
         if (distFromCenter < 0.15) {
-          // Highway center line: Electric yellow (#FFD600)
+          // Highway center line: Electric yellow (#00E5FF)
           gridColors[pIdx] = 1.0
           gridColors[pIdx + 1] = 0.84
           gridColors[pIdx + 2] = 0.0

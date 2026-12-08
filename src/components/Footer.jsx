@@ -1,49 +1,47 @@
-import { motion } from 'framer-motion'
-import { Linkedin, Github, ArrowUp, Code, FileDown } from 'lucide-react'
+import { Linkedin, Github, Code, FileDown } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
 
 export default function Footer() {
-  const toTop = () => {
-    cyberAudio.playClick()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const sections = ['About', 'Skills', 'Projects', 'Experience', 'Achievements', 'Contact']
 
   return (
-    <footer className="relative border-t border-[#C0C0C0]/15 bg-[#17191D] py-16 px-6 sm:px-12 overflow-hidden">
-      <div className="max-w-6xl mx-auto relative z-10">
-
-        {/* Top Tier */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-[#C0C0C0]/10">
-          
+    <footer className="border-t border-white/[0.08] bg-[#090A0C]" role="contentinfo">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-8 py-10">
+        <div className="pro-box-static p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          {/* Identity */}
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-full bg-[#FFD600] flex items-center justify-center text-[#17191D] font-bold text-xs tracking-tighter shadow-sm">
+            <div
+              className="w-10 h-10 rounded-xl bg-[#FFD600] flex items-center justify-center text-[#090A0C] font-display font-bold text-base flex-shrink-0"
+              aria-hidden="true"
+            >
               H
             </div>
-
             <div>
-              <span className="font-display font-bold text-base text-white tracking-tight block">
-                Mohammed Hapiz
-              </span>
-              <span className="text-xs text-silver-400 font-sans tracking-normal">
+              <div className="font-display font-bold text-base text-[#F3F4F6]">Mohammed Hapiz</div>
+              <div className="text-xs text-[#9CA3AF]">
                 Developer · AI Specialist · Creative Technologist
-              </span>
+              </div>
             </div>
           </div>
 
-          {/* Editorial Nav */}
-          <div className="flex flex-wrap justify-center gap-6 text-xs text-silver-400 font-medium tracking-wide">
-            {['Home', 'About', 'Skills', 'Projects', 'Experience', 'Achievements', 'Contact'].map((item) => (
+          {/* Navigation */}
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Footer Navigation">
+            {sections.map((s) => (
               <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
+                key={s}
+                href={`#${s.toLowerCase()}`}
                 onClick={(e) => {
                   e.preventDefault()
                   cyberAudio.playHover()
-                  document.querySelector(`#${item.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth' })
+                  document.querySelector(`#${s.toLowerCase()}`)?.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                      ? 'auto'
+                      : 'smooth',
+                  })
                 }}
-                className="hover:text-white transition-colors cursor-pointer"
+                className="text-xs font-mono text-[#9CA3AF] hover:text-[#FFD600] transition-colors"
               >
-                {item}
+                {s}
               </a>
             ))}
             <a
@@ -52,71 +50,39 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => cyberAudio.playClick()}
-              className="text-[#FFD600] hover:text-[#FFE45C] transition-colors flex items-center gap-1 font-semibold"
+              className="inline-flex items-center gap-1 text-xs font-mono text-[#FFD600] hover:text-[#FFE45C] transition-colors"
             >
-              <span>Resume PDF</span>
-              <FileDown size={12} />
+              <span>Resume</span>
+              <FileDown size={12} aria-hidden="true" />
             </a>
-          </div>
+          </nav>
 
-          {/* Scroll to Top */}
-          <motion.button
-            onClick={toTop}
-            onMouseEnter={() => cyberAudio.playHover()}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-10 h-10 rounded-full bg-[#2B2E34] border border-[#C0C0C0]/20 hover:border-[#FFD600] hover:text-[#FFD600] flex items-center justify-center text-silver-300 transition-all cursor-pointer shadow-sm"
-            aria-label="Scroll to top of page"
-          >
-            <ArrowUp size={15} />
-          </motion.button>
-        </div>
-
-        {/* Bottom Tier */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-400">
-          <p className="font-normal text-xs text-silver-400">
-            © {new Date().getFullYear()} Mohammed Hapiz. Built with precision, React 18, Three.js &amp; Tailwind CSS.
-          </p>
-
-          <div className="flex items-center gap-3">
-            <a
-              href="https://www.linkedin.com/in/mohammad-hapiz-4a692429a/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => cyberAudio.playHover()}
-              className="w-9 h-9 rounded-full bg-[#2B2E34] border border-[#C0C0C0]/20 hover:border-[#FFD600] hover:text-[#FFD600] flex items-center justify-center text-silver-300 transition-all shadow-sm"
-              aria-label="LinkedIn Profile"
-              title="LinkedIn Profile"
-            >
-              <Linkedin size={14} />
-            </a>
-
-            <a
-              href="https://github.com/hhafil876-eng"
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => cyberAudio.playHover()}
-              className="w-9 h-9 rounded-full bg-[#2B2E34] border border-[#C0C0C0]/20 hover:border-[#FFD600] hover:text-[#FFD600] flex items-center justify-center text-silver-300 transition-all shadow-sm"
-              aria-label="GitHub Profile"
-              title="GitHub Profile"
-            >
-              <Github size={14} />
-            </a>
-
-            <a
-              href="https://leetcode.com/u/hafiz876"
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => cyberAudio.playHover()}
-              className="w-9 h-9 rounded-full bg-[#2B2E34] border border-[#C0C0C0]/20 hover:border-[#FFD600] hover:text-[#FFD600] flex items-center justify-center text-silver-300 transition-all shadow-sm"
-              aria-label="LeetCode Profile"
-              title="LeetCode Profile"
-            >
-              <Code size={14} />
-            </a>
+          {/* Social Links */}
+          <div className="flex items-center gap-2">
+            {[
+              { href: 'https://www.linkedin.com/in/mohammad-hapiz-4a692429a/', label: 'LinkedIn', Icon: Linkedin },
+              { href: 'https://github.com/hhafil876-eng', label: 'GitHub', Icon: Github },
+              { href: 'https://leetcode.com/u/hafiz876', label: 'LeetCode', Icon: Code },
+            ].map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseEnter={() => cyberAudio.playHover()}
+                className="w-9 h-9 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600] text-[#D1D5DB] hover:text-[#FFD600] hover:-translate-y-0.5 flex items-center justify-center transition-all"
+                aria-label={`${label} Profile`}
+                title={label}
+              >
+                <Icon size={15} aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
 
+        <p className="mt-6 text-center font-mono text-[11px] text-[#9CA3AF]">
+          © {new Date().getFullYear()} Mohammed Hapiz · Built with React 18, Vite, Tailwind CSS &amp; Framer Motion · Karnataka, India.
+        </p>
       </div>
     </footer>
   )

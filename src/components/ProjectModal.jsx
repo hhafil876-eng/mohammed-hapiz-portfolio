@@ -1,16 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { X, ExternalLink, Github, CheckCircle2, Shield, Wrench, Layers, Sparkles } from 'lucide-react'
 import ProjectVisualPreview from './ProjectVisualPreview'
 import { cyberAudio } from '../utils/audio'
-import { modalBackdrop, modalContent, transitions } from '../utils/motionVariants'
+import { modalBackdrop, modalContent } from '../utils/motionVariants'
 
 export default function ProjectModal({ project, onClose, triggerRef }) {
   const modalRef = useRef(null)
+  const [shareStatus, setShareStatus] = useState('')
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      setShareStatus('Link copied')
+    } catch {
+      setShareStatus('Copy the link from your address bar.')
+    }
+  }
 
-  // 1. Background Scroll Lock with Layout Shift Prevention
   useEffect(() => {
+    const root = document.getElementById('root')
+    const wasInert = root?.inert
+    if (root) root.inert = true
     const originalOverflow = document.body.style.overflow
     const originalPaddingRight = document.body.style.paddingRight
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
@@ -21,16 +32,15 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
     }
 
     return () => {
+      if (root) root.inert = wasInert
       document.body.style.overflow = originalOverflow
       document.body.style.paddingRight = originalPaddingRight
-      // Restore focus to triggering card upon dismissal
       if (triggerRef?.current) {
         triggerRef.current.focus()
       }
     }
   }, [triggerRef])
 
-  // 2. Keyboard Accessibility: Focus Trap and Escape Key
   useEffect(() => {
     const modalEl = modalRef.current
     if (!modalEl) return
@@ -40,12 +50,8 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
     const firstElement = focusableElements[0]
     const lastElement = focusableElements[focusableElements.length - 1]
 
-    // Initial focus on close button or modal container
-    if (firstElement) {
-      firstElement.focus()
-    } else {
-      modalEl.focus()
-    }
+    if (firstElement) firstElement.focus()
+    else modalEl.focus()
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -60,7 +66,6 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
           e.preventDefault()
           return
         }
-
         if (e.shiftKey) {
           if (document.activeElement === firstElement || !modalEl.contains(document.activeElement)) {
             e.preventDefault()
@@ -89,7 +94,6 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
       aria-labelledby="modal-project-title"
       aria-describedby="modal-project-desc"
     >
-      {/* ─── DARK GRAPHITE BACKDROP WITH CONTROLLED BLUR ─── */}
       <motion.div
         variants={modalBackdrop}
         initial="hidden"
@@ -99,11 +103,10 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
           cyberAudio.playClick()
           onClose()
         }}
-        className="fixed inset-0 bg-[#0F1013]/85 backdrop-blur-md"
+        className="fixed inset-0 bg-[#090A0C]/85 backdrop-blur-sm"
         aria-hidden="true"
       />
 
-      {/* ─── MODAL CASE STUDY VIEWER ─── */}
       <motion.div
         ref={modalRef}
         tabIndex={-1}
@@ -111,140 +114,133 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="relative w-full max-w-2xl bg-[#2B2E34]/95 border border-[#C0C0C0]/25 rounded-3xl p-6 sm:p-9 shadow-[0_25px_70px_rgba(15,16,19,0.95)] z-10 overflow-hidden max-h-[90vh] overflow-y-auto focus:outline-none"
+        className="relative w-full max-w-2xl bg-[#121418] border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl z-10 overflow-hidden max-h-[90vh] overflow-y-auto focus:outline-none"
       >
-        {/* Subtle Top Electric Yellow Accent Border Line */}
-        <div className="modal-trace absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#FFD600] to-transparent opacity-80" />
+        {/* Top Accent Line */}
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-[#FFD600]" aria-hidden="true" />
 
-        {/* ─── TOP HEADER BAR ─── */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#C0C0C0]/15 pb-5 mb-6">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5 mb-6">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="text-[10px] text-[#FFD600] font-mono tracking-wider uppercase font-semibold">
+              <span className="text-[11px] text-[#FFD600] font-mono tracking-wider uppercase font-semibold">
                 Case Study // {project.num}
               </span>
-              <span className="px-3 py-0.5 rounded-full bg-[#FFD600]/12 border border-[#FFD600]/30 text-[#FFD600] text-[10px] tracking-wider uppercase font-medium">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#FFD600]/12 border border-[#FFD600]/30 text-[#FFD600] text-[10px] tracking-wider uppercase font-medium">
                 {project.badge}
               </span>
               {project.status && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#17191D]/80 border border-[#C0C0C0]/20 text-silver-300 text-[10px] font-mono">
-                  STATUS: {project.status}
+                <span className="px-2.5 py-0.5 rounded-md bg-[#0D0F12] border border-white/10 text-[#9CA3AF] text-[10px] font-mono">
+                  {project.status}
                 </span>
               )}
             </div>
             <h3
               id="modal-project-title"
-              className="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight"
+              className="font-display font-bold text-2xl sm:text-3xl text-[#F3F4F6] tracking-tight"
             >
               {project.title}
             </h3>
-            <p className="text-xs text-silver-400 mt-1 font-sans">
-              {project.category}
-            </p>
+            <p className="text-xs text-[#9CA3AF] mt-1 font-mono">{project.category}</p>
           </div>
 
-          {/* Close Button */}
           <button
             onClick={() => {
               cyberAudio.playClick()
               onClose()
             }}
             aria-label="Close project case study"
-            className="w-9 h-9 rounded-full bg-[#17191D]/80 border border-[#C0C0C0]/20 hover:border-[#FFD600] flex items-center justify-center text-silver-300 hover:text-white transition-all cursor-pointer flex-shrink-0"
+            className="w-9 h-9 rounded-lg bg-[#0D0F12] border border-white/10 hover:border-[#FFD600] flex items-center justify-center text-[#9CA3AF] hover:text-white transition-colors cursor-pointer flex-shrink-0"
           >
             <X size={16} />
           </button>
         </div>
 
-        {/* ─── VISUAL TELEMETRY & SYSTEM PREVIEW ─── */}
+        {/* Visual Preview */}
         <div className="mb-6">
-          <ProjectVisualPreview project={project} isExpanded={true} />
+          <ProjectVisualPreview project={project} isExpanded />
         </div>
 
-        {/* ─── PROBLEM & SOLUTION BREAKDOWN ─── */}
-        <div className="space-y-5 mb-6">
-          <div>
-            <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Shield size={13} className="text-[#FFD600]" />
-              <span>The Engineering Challenge & Context</span>
+        {/* Breakdown Boxes */}
+        <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl bg-[#0D0F12] border border-white/[0.08]">
+            <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-1.5 flex items-center gap-1.5 font-mono">
+              <Shield size={13} aria-hidden="true" />
+              <span>Challenge &amp; Context</span>
             </h4>
-            <p
-              id="modal-project-desc"
-              className="text-silver-200 text-xs sm:text-sm leading-relaxed font-normal bg-[#17191D]/60 p-3.5 rounded-xl border border-[#C0C0C0]/10"
-            >
+            <p id="modal-project-desc" className="text-[#D1D5DB] text-xs sm:text-sm leading-relaxed">
               {project.problem || project.desc}
             </p>
           </div>
 
-          <div>
-            <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Layers size={13} className="text-[#FFD600]" />
-              <span>Engineered Solution & Architecture</span>
+          <div className="p-4 rounded-xl bg-[#0D0F12] border border-white/[0.08]">
+            <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-1.5 flex items-center gap-1.5 font-mono">
+              <Layers size={13} aria-hidden="true" />
+              <span>Engineered Solution</span>
             </h4>
-            <p className="text-silver-200 text-xs sm:text-sm leading-relaxed font-normal bg-[#17191D]/60 p-3.5 rounded-xl border border-[#C0C0C0]/10">
-              {project.solution}
-            </p>
+            <p className="text-[#D1D5DB] text-xs sm:text-sm leading-relaxed">{project.solution}</p>
           </div>
 
           {project.contribution && (
-            <div>
-              <h4 className="text-xs font-semibold text-silver-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                <Wrench size={13} className="text-silver-400" />
-                <span>Personal Role & Contributions</span>
+            <div className="p-4 rounded-xl bg-[#0D0F12] border border-white/[0.08]">
+              <h4 className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider mb-1.5 flex items-center gap-1.5 font-mono">
+                <Wrench size={13} aria-hidden="true" />
+                <span>Role &amp; Contributions</span>
               </h4>
-              <p className="text-silver-200 text-xs sm:text-sm leading-relaxed font-normal bg-[#17191D]/60 p-3.5 rounded-xl border border-[#C0C0C0]/10">
+              <p className="text-[#D1D5DB] text-xs sm:text-sm leading-relaxed">
                 {project.contribution}
               </p>
             </div>
           )}
         </div>
 
-        {/* ─── CORE CAPABILITIES & SYSTEM FEATURES ─── */}
+        {/* Key Features */}
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-            <Sparkles size={13} />
-            <span>Core Capabilities & System Features</span>
+          <h4 className="text-xs font-semibold text-[#FFD600] uppercase tracking-wider mb-3 flex items-center gap-1.5 font-mono">
+            <Sparkles size={13} aria-hidden="true" />
+            <span>Core Capabilities</span>
           </h4>
           <div className="grid sm:grid-cols-2 gap-2.5">
             {project.features?.map((feat, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-[#17191D]/50 border border-[#C0C0C0]/10 text-xs text-silver-200"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-[#0D0F12] border border-white/[0.08] text-xs text-[#E5E7EB]"
               >
-                <CheckCircle2 size={14} className="text-[#FFD600] flex-shrink-0" />
+                <CheckCircle2 size={14} className="text-[#FFD600] flex-shrink-0" aria-hidden="true" />
                 <span>{feat}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* ─── INTEGRATED TECHNOLOGIES ─── */}
-        <div className="mb-8">
-          <h4 className="text-xs font-semibold text-silver-400 uppercase tracking-wider mb-2.5">
-            Technology Stack & Toolchain
+        {/* Tech Stack */}
+        <div className="mb-7">
+          <h4 className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider mb-2.5 font-mono">
+            Technology Stack
           </h4>
           <div className="flex flex-wrap gap-2">
             {project.tech?.map((t) => (
-              <span
-                key={t}
-                className="px-3 py-1 rounded-full bg-[#17191D]/70 border border-[#C0C0C0]/20 text-silver-200 text-xs tracking-wide"
-              >
+              <span key={t} className="pro-tag">
                 {t}
               </span>
             ))}
           </div>
         </div>
 
-        {/* ─── FOOTER CONTROLS ─── */}
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-5 border-t border-[#C0C0C0]/15">
+        {/* Footer Controls */}
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <button className="pro-btn-secondary" onClick={copyLink}>Copy case study link</button>
+          <span role="status" className="text-xs">{shareStatus}</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-5 border-t border-white/10">
           <button
             onClick={() => {
               cyberAudio.playClick()
               onClose()
             }}
-            className="px-5 py-2.5 rounded-full border border-[#C0C0C0]/25 hover:border-[#C0C0C0] text-silver-300 hover:text-white text-xs tracking-wide transition-all cursor-pointer bg-[#17191D]/60"
+            className="pro-btn-secondary"
           >
-            Close Dossier
+            Close
           </button>
 
           {project.github && (
@@ -253,7 +249,7 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => cyberAudio.playClick()}
-              className="ui-btn-secondary px-5 py-2.5 flex items-center gap-2 text-xs tracking-wide rounded-full cursor-pointer hover:border-[#FFD600]/50"
+              className="pro-btn-secondary"
             >
               <Github size={14} />
               <span>{project.sourceLabel || 'Source Code'}</span>
@@ -266,7 +262,7 @@ export default function ProjectModal({ project, onClose, triggerRef }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => cyberAudio.playClick()}
-              className="ui-btn-primary px-6 py-2.5 flex items-center gap-2 text-xs tracking-wide rounded-full cursor-pointer hover:bg-yellow-hover"
+              className="pro-btn-primary"
             >
               <span>{project.demoLabel || (project.isPrototype ? 'Inspect Prototype' : 'Launch Live Demo')}</span>
               <ExternalLink size={14} />

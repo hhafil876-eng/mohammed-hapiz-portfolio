@@ -37,7 +37,7 @@ function FallbackGyro({ mouseX, mouseY }) {
         className="relative w-[340px] h-[340px] sm:w-[380px] sm:h-[380px] flex items-center justify-center"
       >
         {/* Soft Ambient Core Glow in Electric Yellow */}
-        <div className="absolute w-44 h-44 rounded-full bg-[#FFD600]/12 blur-2xl animate-pulse" />
+        <div className="absolute w-44 h-44 rounded-full bg-[#00E5FF]/12 blur-2xl animate-pulse" />
 
         {/* Ring 1: Outer Metallic Silver Ring */}
         <div
@@ -63,22 +63,22 @@ function FallbackGyro({ mouseX, mouseY }) {
 
         {/* Ring 3: Inner High-Tech Electric Yellow Ring */}
         <div
-          className="absolute inset-16 sm:inset-18 rounded-full border border-[#FFD600]/55 shadow-[0_0_20px_rgba(255,214,0,0.3)]"
+          className="absolute inset-16 sm:inset-18 rounded-full border border-[#00E5FF]/55 shadow-[0_0_20px_rgba(0, 229, 255,0.3)]"
           style={{
             animation: 'spin 12s linear infinite',
             transform: 'rotateX(45deg) rotateZ(35deg)',
           }}
         >
-          <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FFD600] shadow-[0_0_10px_#FFD600]" />
-          <div className="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-[#FFE45C] shadow-[0_0_8px_#FFD600]" />
+          <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF]" />
+          <div className="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-[#7DF9FF] shadow-[0_0_8px_#00E5FF]" />
         </div>
 
         {/* Geometric Quantum Core in Electric Yellow */}
         <div className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
-          <svg viewBox="0 0 100 100" className="w-full h-full text-[#FFD600] filter drop-shadow-[0_0_12px_rgba(255,214,0,0.5)]">
+          <svg viewBox="0 0 100 100" className="w-full h-full text-[#00E5FF] filter drop-shadow-[0_0_12px_rgba(0, 229, 255,0.5)]">
             <polygon
               points="50,5 90,30 90,70 50,95 10,70 10,30"
-              fill="rgba(255, 214, 0, 0.08)"
+              fill="rgba(0, 229, 255, 0.08)"
               stroke="currentColor"
               strokeWidth="1.8"
             />
@@ -90,7 +90,7 @@ function FallbackGyro({ mouseX, mouseY }) {
               strokeDasharray="4 2"
             />
             <circle cx="50" cy="50" r="4" fill="#FFFFFF" className="animate-ping" />
-            <circle cx="50" cy="50" r="3" fill="#FFD600" />
+            <circle cx="50" cy="50" r="3" fill="#00E5FF" />
           </svg>
         </div>
       </motion.div>

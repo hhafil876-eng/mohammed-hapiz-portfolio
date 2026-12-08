@@ -67,7 +67,7 @@ export default function CinematicHUD() {
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444]" />
           <span className="text-white font-bold tracking-widest">LIVE REC</span>
           <span className="text-silver-500">//</span>
-          <span className="text-[#FFD600] font-semibold tracking-wider">4K 60FPS</span>
+          <span className="text-[#00E5FF] font-semibold tracking-wider">4K 60FPS</span>
         </div>
         <div className="hidden md:flex items-center gap-2 text-silver-500 text-[10px]">
           <span>TC:</span>
@@ -78,11 +78,11 @@ export default function CinematicHUD() {
       {/* Top Right: Optical Lens Telemetry */}
       <div className="absolute top-5 sm:top-7 right-6 sm:right-10 hidden sm:flex items-center gap-3 text-[10px] text-silver-400">
         <div className="flex items-center gap-2.5 px-3 py-1 rounded-md bg-[#2B2E34]/80 border border-[#C0C0C0]/15 backdrop-blur-md shadow-sm">
-          <span className="text-silver-400">ANAMORPHIC: <span className="text-[#FFD600] font-semibold">35mm T1.5</span></span>
+          <span className="text-silver-400">ANAMORPHIC: <span className="text-[#00E5FF] font-semibold">35mm T1.5</span></span>
           <span className="text-silver-600">|</span>
           <span className="text-silver-400">ISO: <span className="text-white font-semibold">800</span></span>
           <span className="text-silver-600">|</span>
-          <span className="text-[#FFD600]">FPS: 60</span>
+          <span className="text-[#00E5FF]">FPS: 60</span>
         </div>
       </div>
 
@@ -96,8 +96,8 @@ export default function CinematicHUD() {
       <div className="absolute bottom-1.5 inset-x-6 sm:inset-x-12 z-50 flex items-center justify-between text-[9px] sm:text-[10px] text-silver-400">
         {/* Left: Active Chapter Title */}
         <div className="flex items-center gap-2 text-white truncate max-w-[220px] sm:max-w-md">
-          <Play size={9} className="text-[#FFD600] fill-[#FFD600] flex-shrink-0 animate-pulse" />
-          <span className="text-[#FFD600] font-semibold tracking-wider truncate">
+          <Play size={9} className="text-[#00E5FF] fill-[#00E5FF] flex-shrink-0 animate-pulse" />
+          <span className="text-[#00E5FF] font-semibold tracking-wider truncate">
             {currentChapter.name}
           </span>
         </div>
@@ -106,20 +106,20 @@ export default function CinematicHUD() {
         <div className="flex-1 max-w-sm sm:max-w-xl mx-4 relative h-1 sm:h-1.5 bg-[#343840] rounded-full overflow-hidden">
           <motion.div
             style={{ scaleX: smoothProgress }}
-            className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#FFD600] via-[#FFE45C] to-[#C0C0C0] origin-left shadow-[0_0_10px_rgba(255,214,0,0.5)]"
+            className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#00E5FF] via-[#7DF9FF] to-[#C0C0C0] origin-left shadow-[0_0_10px_rgba(0, 229, 255,0.5)]"
           />
         </div>
 
         {/* Right: Kinetic Camera Velocity & Depth Meter */}
         <div className="flex items-center gap-3 text-right flex-shrink-0">
           <div className="hidden sm:flex items-center gap-1.5">
-            <Activity size={10} className="text-[#FFD600]" />
+            <Activity size={10} className="text-[#00E5FF]" />
             <span>VEL:</span>
             <span className="text-white font-semibold font-mono w-14 text-right">
               {velocityDisplay} px/s
             </span>
           </div>
-          <span className="text-[#FFD600] font-semibold">{timecode}</span>
+          <span className="text-[#00E5FF] font-semibold">{timecode}</span>
         </div>
       </div>
     </div>

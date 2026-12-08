@@ -4,25 +4,13 @@ import { Menu, X, ArrowUpRight, FileDown } from 'lucide-react'
 import { cyberAudio } from '../utils/audio'
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Competencies', href: '#skills' },
-  { label: 'Selected Works', href: '#projects' },
-  { label: 'Trajectory', href: '#experience' },
-  { label: 'Credentials', href: '#achievements' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#about', id: 'about', code: '01' },
+  { label: 'Skills', href: '#skills', id: 'skills', code: '02' },
+  { label: 'Works', href: '#projects', id: 'projects', code: '03' },
+  { label: 'Trajectory', href: '#experience', id: 'experience', code: '04' },
+  { label: 'Credentials', href: '#achievements', id: 'achievements', code: '05' },
+  { label: 'Contact', href: '#contact', id: 'contact', code: '06' },
 ]
-
-const progressClass = 'fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#FFD600] via-[#FFE45C] to-[#C0C0C0] origin-left z-50 pointer-events-none shadow-[0_0_10px_rgba(255,214,0,0.5)]'
-
-function LegacyPageProgress() {
-  const { scrollYProgress } = useScroll()
-  return <motion.div aria-hidden="true" className={progressClass} style={{ scaleX: scrollYProgress }} />
-}
-
-function PageProgress() {
-  if (!globalThis.CSS?.supports('animation-timeline: scroll(root block)')) return <LegacyPageProgress />
-  return <div aria-hidden="true" className={progressClass + ' page-scroll-progress'} />
-}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -30,12 +18,13 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false)
   const [active, setActive] = useState('home')
   const lastY = useRef(0)
+  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 30)
-      setHidden(y > lastY.current && y > 200)
+      setHidden(y > lastY.current && y > 220)
       lastY.current = y
     }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -56,34 +45,52 @@ export default function Navbar() {
     return () => sections.forEach((s) => obs.unobserve(s))
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        document.querySelector('[aria-expanded]')?.focus()
+      }
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
+
   const goto = (href) => {
     cyberAudio.playClick()
     setOpen(false)
     const target = document.querySelector(href)
     if (target) {
-      target.scrollIntoView({ behavior: 'auto' })
+      target.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
     }
   }
 
   return (
     <>
-      {/* ─── METALLIC & ELECTRIC YELLOW SCROLL PROGRESS ─── */}
-      <PageProgress />
+      <motion.div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-[2px] bg-[#FFD600] origin-left z-50 pointer-events-none"
+        style={{ scaleX: scrollYProgress }}
+      />
 
       <motion.header
-        animate={{ y: hidden ? -90 : 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 sm:py-5 pointer-events-none"
+        onFocusCapture={() => setHidden(false)}
+        animate={{ y: hidden && !open ? -96 : 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 py-3.5 pointer-events-none"
       >
         <nav
-          className={`max-w-6xl mx-auto rounded-full px-5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between pointer-events-auto transition-all duration-400 ${
+          className={`max-w-6xl mx-auto rounded-xl px-4 sm:px-5 py-2.5 flex items-center justify-between pointer-events-auto transition-all duration-300 ${
             scrolled
-              ? 'bg-[#2B2E34]/85 backdrop-blur-2xl border border-[#C0C0C0]/20 shadow-[0_16px_40px_rgba(15,16,19,0.85)]'
-              : 'bg-[#2B2E34]/40 backdrop-blur-lg border border-[#C0C0C0]/15'
+              ? 'bg-[#121418]/95 backdrop-blur-md border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.75)]'
+              : 'bg-[#121418]/80 backdrop-blur-md border border-white/10'
           }`}
           aria-label="Main Navigation"
         >
-          {/* Monogram Brand */}
+          {/* Brand */}
           <a
             href="#home"
             onClick={(e) => {
@@ -92,26 +99,19 @@ export default function Navbar() {
             }}
             onMouseEnter={() => cyberAudio.playHover()}
             className="flex items-center gap-2.5 group cursor-pointer"
-            aria-label="Return to top of page"
+            aria-label="Return to top"
           >
-            <div className="w-7 h-7 rounded-full bg-[#FFD600] flex items-center justify-center text-[#17191D] font-bold text-xs tracking-tighter shadow-[0_0_10px_rgba(255,214,0,0.4)]">
+            <div className="w-8 h-8 rounded-lg bg-[#FFD600] group-hover:bg-[#FFE45C] flex items-center justify-center text-[#090A0C] font-display font-bold text-sm transition-transform duration-200 group-hover:scale-105">
               H
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display font-semibold text-sm tracking-tight text-white group-hover:text-[#FFE45C] transition-colors">
-                Hapiz
-              </span>
-              <span className="text-[#FFD600] font-bold">.</span>
-              <span className="text-[11px] text-silver-400 tracking-wide hidden sm:inline">
-                Portfolio
-              </span>
-            </div>
+            <span className="font-display font-bold text-sm tracking-tight text-white group-hover:text-[#FFD600] transition-colors">
+              Mohammed Hapiz
+            </span>
           </a>
 
-          {/* Desktop Links */}
+          {/* Desktop Navigation */}
           <ul className="hidden xl:flex items-center gap-1">
-            {NAV_LINKS.map(({ label, href }) => {
-              const id = href.slice(1)
+            {NAV_LINKS.map(({ label, href, id, code }) => {
               const isActive = active === id
               return (
                 <li key={href}>
@@ -122,27 +122,29 @@ export default function Navbar() {
                       goto(href)
                     }}
                     onMouseEnter={() => cyberAudio.playHover()}
-                    className={`relative px-4 py-1.5 text-xs tracking-wide rounded-full transition-all ${
-                      isActive ? 'text-[#FFD600] font-medium' : 'text-silver-400 hover:text-white'
+                    className={`relative px-3.5 py-1.5 text-xs tracking-wide rounded-lg font-mono transition-colors uppercase block ${
+                      isActive ? 'text-[#FFD600] font-semibold' : 'text-[#9CA3AF] hover:text-white'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="activeNavTab"
-                        transition={{ type: 'spring', damping: 28, stiffness: 350 }}
-                        className="absolute inset-0 bg-[#FFD600]/12 border border-[#FFD600]/35 rounded-full shadow-[0_0_12px_rgba(255,214,0,0.2)]"
+                        transition={{ type: 'spring', damping: 28, stiffness: 360 }}
+                        className="absolute inset-0 bg-[#FFD600]/10 border border-[#FFD600]/30 rounded-lg"
                       />
                     )}
-                    <span className="relative z-10">{label}</span>
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      <span className={`text-[10px] ${isActive ? 'text-[#FFD600]' : 'text-[#9CA3AF]'}`}>{code}</span>
+                      <span>{label}</span>
+                    </span>
                   </a>
                 </li>
               )
             })}
           </ul>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Resume Download Pill */}
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2.5">
             <a
               href="/assets/mohammed-hapiz-resume.pdf"
               download="Mohammed_Hapiz_Resume.pdf"
@@ -150,51 +152,50 @@ export default function Navbar() {
               rel="noopener noreferrer"
               onClick={() => cyberAudio.playClick()}
               onMouseEnter={() => cyberAudio.playHover()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#17191D]/70 border border-[#C0C0C0]/20 hover:border-[#FFD600] hover:text-white text-silver-300 text-xs transition-all cursor-pointer font-medium shadow-sm group"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600]/50 text-[#E5E7EB] hover:text-white text-xs font-mono transition-all cursor-pointer"
               title="Download Resume PDF"
             >
               <span>CV</span>
-              <FileDown size={13} className="text-[#FFD600] group-hover:scale-110 transition-transform" />
+              <FileDown size={13} className="text-[#FFD600]" />
             </a>
 
-            {/* Inquire CTA */}
             <button
               onClick={() => goto('#contact')}
               onMouseEnter={() => cyberAudio.playHover()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFD600] hover:bg-[#FFE45C] text-[#17191D] font-semibold text-xs tracking-wide transition-all cursor-pointer shadow-[0_2px_15px_rgba(255,214,0,0.25)] hover:shadow-[0_2px_20px_rgba(255,214,0,0.4)]"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FFD600] hover:bg-[#FFE45C] text-[#090A0C] font-semibold text-xs tracking-wide uppercase transition-all hover:-translate-y-0.5 cursor-pointer group"
             >
               <span>Inquire</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
 
-            {/* Mobile Hamburger */}
             <button
               onClick={() => {
                 cyberAudio.playClick()
                 setOpen(!open)
               }}
-              className="xl:hidden p-2 text-silver-300 hover:text-white rounded-full bg-[#2B2E34] border border-[#C0C0C0]/20"
+              className="xl:hidden p-2 text-[#E5E7EB] hover:text-white rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600]/45 transition-colors"
               aria-label="Toggle menu"
               aria-expanded={open}
+              aria-controls="mobile-navigation"
             >
-              {open ? <X size={18} /> : <Menu size={18} />}
+              {open ? <X size={16} /> : <Menu size={16} />}
             </button>
           </div>
         </nav>
 
-        {/* Mobile Dropdown */}
+        {/* Mobile Drawer */}
         <AnimatePresence>
           {open && (
             <motion.div
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="xl:hidden mt-3 max-w-6xl mx-auto rounded-3xl bg-[#2B2E34]/98 border border-[#C0C0C0]/25 backdrop-blur-2xl p-6 pointer-events-auto shadow-[0_20px_50px_rgba(15,16,19,0.95)]"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              id="mobile-navigation"
+              className="xl:hidden mt-2 max-w-6xl mx-auto rounded-xl bg-[#121418]/98 border border-white/12 backdrop-blur-md p-4 pointer-events-auto shadow-2xl"
             >
               <ul className="space-y-1 mb-4">
-                {NAV_LINKS.map(({ label, href }) => {
-                  const id = href.slice(1)
+                {NAV_LINKS.map(({ label, href, id, code }) => {
                   const isActive = active === id
                   return (
                     <li key={href}>
@@ -204,38 +205,39 @@ export default function Navbar() {
                           e.preventDefault()
                           goto(href)
                         }}
-                        className={`block px-4 py-3 rounded-2xl text-sm font-medium tracking-wide transition-colors ${
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-mono tracking-wider uppercase transition-colors ${
                           isActive
-                            ? 'bg-[#FFD600]/15 text-[#FFD600] border border-[#FFD600]/30'
-                            : 'text-silver-400 hover:text-white hover:bg-white/[0.04]'
+                            ? 'bg-[#FFD600]/12 text-[#FFD600] border border-[#FFD600]/30'
+                            : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.04]'
                         }`}
                       >
-                        {label}
+                        <span>{label}</span>
+                        <span className="text-[10px] text-[#9CA3AF]">[{code}]</span>
                       </a>
                     </li>
                   )
                 })}
               </ul>
 
-              <div className="pt-4 border-t border-[#C0C0C0]/15 flex flex-col gap-2.5">
+              <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
                 <a
                   href="/assets/mohammed-hapiz-resume.pdf"
                   download="Mohammed_Hapiz_Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => cyberAudio.playClick()}
-                  className="w-full py-3 rounded-xl bg-[#17191D] border border-[#C0C0C0]/25 hover:border-[#FFD600] text-silver-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-lg bg-[#181B21] border border-white/12 hover:border-[#FFD600]/50 text-[#E5E7EB] text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
                 >
-                  <FileDown size={14} className="text-[#FFD600]" />
+                  <FileDown size={13} className="text-[#FFD600]" />
                   <span>Download Resume (PDF)</span>
                 </a>
 
                 <button
                   onClick={() => goto('#contact')}
-                  className="w-full py-3 rounded-xl bg-[#FFD600] text-[#17191D] font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-lg bg-[#FFD600] hover:bg-[#FFE45C] text-[#090A0C] font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <span>Initiate Inquiry</span>
-                  <ArrowUpRight size={14} />
+                  <ArrowUpRight size={13} />
                 </button>
               </div>
             </motion.div>

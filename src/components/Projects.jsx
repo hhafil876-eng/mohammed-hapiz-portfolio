@@ -1,10 +1,8 @@
-import SignalPath from './SignalPath'
-import { useState, useRef } from 'react'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { useState, useRef, useCallback, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Layers, Gamepad2, ShieldAlert, Cpu, Camera, ArrowUpRight, Github, ExternalLink, Code2 } from 'lucide-react'
-import TiltCard from './TiltCard'
-import ProjectModal from './ProjectModal'
 import ProjectVisualPreview from './ProjectVisualPreview'
+import ProjectModal from './ProjectModal'
 import { cyberAudio } from '../utils/audio'
 
 export const PROJECTS = [
@@ -27,10 +25,7 @@ export const PROJECTS = [
       'Client-side Persistence State Engine',
     ],
     tech: ['HTML5', 'CSS3', 'JavaScript', 'Generative AI', 'Prompt Engineering', 'UI/UX'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
-    demo: 'https://mohammed-hapiz-portfolio.vercel.app/#projects',
-    demoLabel: 'Portfolio Showcase',
+    color: '#FFD600',
   },
   {
     num: '02',
@@ -51,9 +46,7 @@ export const PROJECTS = [
       'Cloud Deployment with Automated CI/CD',
     ],
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'REST APIs', 'Cloud Hosting'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
-    demo: 'https://mohammed-hapiz-portfolio.vercel.app/',
+    color: '#C0C0C0',
   },
   {
     num: '03',
@@ -75,7 +68,7 @@ export const PROJECTS = [
     ],
     tech: ['JavaScript (ES6+)', 'Phaser Game Engine', 'Vite', 'HTML5 Canvas', 'CSS3'],
     github: 'https://github.com/hhafil876-eng/bladequest',
-
+    color: '#E5E7EB',
   },
   {
     num: '04',
@@ -98,6 +91,7 @@ export const PROJECTS = [
     tech: ['React', 'Cybersecurity', 'Web Development', 'Threat Modeling', 'Vercel'],
     github: 'https://github.com/hhafil876-eng/ScamShield',
     demo: 'https://scam-shield-gules.vercel.app/',
+    color: '#FFD600',
   },
   {
     num: '05',
@@ -118,9 +112,7 @@ export const PROJECTS = [
       'Automated Task Scripting Pipelines',
     ],
     tech: ['Python', 'OpenAI API', 'Prompt Engineering', 'Automation Scripts'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
-
+    color: '#C0C0C0',
   },
   {
     num: '06',
@@ -141,96 +133,217 @@ export const PROJECTS = [
       'Brand Identity Systems & Poster Collateral',
     ],
     tech: ['Video Editing', 'Cinematography', 'Color Grading', 'CapCut', 'Alight Motion'],
-    github: 'https://github.com/hhafil876-eng/portfolio',
-    sourceLabel: 'Portfolio Repository',
     demo: 'https://www.linkedin.com/in/mohammad-hapiz-4a692429a/',
     demoLabel: 'LinkedIn Profile',
+    color: '#E5E7EB',
   },
 ]
 
 const CATEGORIES = [
-  { id: 'all', label: 'All Artifacts' },
-  { id: 'web', label: 'Full-Stack & Web' },
-  { id: 'ai', label: 'Generative AI' },
-  { id: 'games', label: 'Game Engines' },
-  { id: 'cyber', label: 'Cyber Defense' },
-  { id: 'media', label: 'Creative Media' },
+  { id: 'all', label: 'All Projects' },
+  { id: 'web', label: 'Full-Stack' },
+  { id: 'ai', label: 'AI' },
+  { id: 'games', label: 'Games' },
+  { id: 'cyber', label: 'Security' },
+  { id: 'media', label: 'Media' },
 ]
+
+function ProjectCard({ proj, onOpen, featured = false }) {
+  const Icon = proj.icon
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className={`project-panel pro-box p-5 sm:p-6 flex flex-col justify-between gap-5 group ${featured ? 'project-featured' : ''}`}
+      aria-label={proj.title}
+    >
+      {/* Top Preview Window */}
+      <div className="project-card-main">
+        <div className="project-card-preview mb-5 transition-transform duration-300 ease-out group-hover:scale-[1.01]">
+          <ProjectVisualPreview project={proj} isExpanded={false} />
+        </div>
+        <div className="project-card-copy">
+        {featured && <p className="featured-label">Featured build / Cybersecurity</p>}
+
+        {/* Meta Row */}
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#181B21] border border-white/10 font-mono text-[11px] text-[#FFD600]">
+              <Icon size={12} aria-hidden="true" />
+              <span>{proj.num}</span>
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-[#FFD600]/10 border border-[#FFD600]/25 font-mono text-[11px] text-[#FFD600]">
+              {proj.badge}
+            </span>
+            {proj.isPrototype && (
+              <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 font-mono text-[10px] text-[#9CA3AF]">
+                Prototype
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+            {proj.github && (
+              <a
+                href={proj.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600] text-[#D1D5DB] hover:text-[#FFD600] flex items-center justify-center transition-colors"
+                aria-label={`${proj.sourceLabel || 'GitHub'} for ${proj.title}`}
+                onClick={() => cyberAudio.playClick()}
+                title={proj.sourceLabel || 'GitHub'}
+              >
+                <Github size={14} />
+              </a>
+            )}
+            {proj.demo && (
+              <a
+                href={proj.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg bg-[#181B21] border border-white/10 hover:border-[#FFD600] text-[#D1D5DB] hover:text-[#FFD600] flex items-center justify-center transition-colors"
+                aria-label={`${proj.demoLabel || 'Live demo'} for ${proj.title}`}
+                onClick={() => cyberAudio.playClick()}
+                title={proj.demoLabel || 'Live demo'}
+              >
+                <ExternalLink size={14} />
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Title & Category */}
+        <h3 className="font-display font-bold text-xl text-[#F3F4F6] group-hover:text-white transition-colors">
+          {proj.title}
+        </h3>
+        <p className="font-mono text-[11px] text-[#9CA3AF] mt-1">{proj.category}</p>
+
+        {/* Description */}
+        <p className="mt-3 text-sm text-[#9CA3AF] leading-relaxed">{featured ? 'How do you teach someone to spot a scam before they click? ScamShield groups common threats by the tactics they use and pairs simulated scenarios with practical safety guidance.' : proj.solution}</p>
+        {featured && <p className="mt-4 text-sm text-[#D1D5DB] leading-relaxed"><span className="text-[#FFD600]">My contribution: </span>Threat classification, interface design, and interactive security education.</p>}
+        </div>
+      </div>
+
+      {/* Bottom Tech Tags & Case Study CTA */}
+      <div className="project-card-footer pt-4 border-t border-white/[0.08] flex flex-col gap-4">
+        <div className="flex flex-wrap gap-1.5">
+          {proj.tech.slice(0, 4).map((t) => (
+            <span key={t} className="pro-tag">
+              {t}
+            </span>
+          ))}
+          {proj.tech.length > 4 && (
+            <span className="pro-tag text-[#9CA3AF]">+{proj.tech.length - 4}</span>
+          )}
+        </div>
+
+        <div className="project-card-actions">
+        <button
+          type="button"
+          onClick={(e) => onOpen(proj, e.currentTarget)}
+          onMouseEnter={() => cyberAudio.playHover()}
+          className="pro-btn-secondary w-full justify-between group/btn"
+          aria-label={`Open full case study for ${proj.title}`}
+        >
+          <span>Full Case Study</span>
+          <ArrowUpRight
+            size={15}
+            className="text-[#FFD600] group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform"
+            aria-hidden="true"
+          />
+        </button>
+        {featured && proj.demo && <a className="pro-btn-primary" href={proj.demo} target="_blank" rel="noopener noreferrer">View live demo <ExternalLink size={14} aria-hidden="true" /></a>}
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
+const projectSlugs = { '01': 'decospace', '02': 'portfolio-system', '03': 'bladequest', '04': 'scamshield', '05': 'raphael', '06': 'hn-creations' }
+
+function projectFromUrl() {
+  return PROJECTS.find(project => location.hash === '#project/' + projectSlugs[project.num]) || null
+}
 
 export default function Projects() {
   const [filter, setFilter] = useState('all')
-  const [selectedProject, setSelectedProject] = useState(null)
+  const [selectedProject, setSelectedProject] = useState(projectFromUrl)
   const triggerRef = useRef(null)
-  const sectionRef = useRef(null)
-  const enableLayout = useInView(sectionRef, { once: true, margin: '600px' })
 
-  const handleOpenModal = (project, element) => {
+  useEffect(() => {
+    const sync = () => setSelectedProject(projectFromUrl())
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('popstate', sync)
+    }
+  }, [])
+
+  const closeProject = useCallback(() => {
+    if (history.state?.portfolioProject) history.back()
+    else {
+      history.replaceState(history.state, '', '#projects')
+      setSelectedProject(null)
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
+
+  const handleOpenModal = useCallback((project, element) => {
     cyberAudio.playClick()
     triggerRef.current = element
+    history.pushState({ portfolioProject: true }, '', '#project/' + projectSlugs[project.num])
     setSelectedProject(project)
-  }
+  }, [])
 
-  const filteredProjects =
-    filter === 'all'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.type === filter)
+  const filtered = filter === 'all' ? [PROJECTS.find(p => p.num === '04'), ...PROJECTS.filter(p => p.num !== '04')] : PROJECTS.filter((p) => p.type === filter)
 
   return (
-    <div ref={sectionRef} className="section-padding relative px-6 sm:px-12 overflow-hidden">
-      <div className="max-w-6xl mx-auto relative z-10">
+    <div className="section-wrap border-t border-white/[0.06]">
+      {/* Section Header + Filter Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-box">
+        <div>
+          <span className="section-eyebrow">03 · Selected Engineering Work</span>
+          <h2 className="section-heading">
+            Built &amp; <em>Shipped</em>
+          </h2>
+          <p className="section-lead">
+            Six projects and prototypes across AI, full-stack web, game development, cybersecurity, and creative media.
+          </p>
+        </div>
 
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6"
+        {/* Category Filter Tabs */}
+        <div
+          className="flex flex-wrap lg:flex-nowrap gap-1.5 p-1.5 rounded-xl bg-[#121418] border border-white/10 w-fit flex-shrink-0"
+          role="group"
+          aria-label="Filter projects by category"
         >
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <SignalPath />
-              <span className="text-[11px] font-medium tracking-[0.2em] text-[#FFD600] uppercase font-mono">
-                Featured Engineering Portfolio
-              </span>
-            </div>
-            <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">
-              Selected <span className="yellow-text-gradient">Artifacts</span>
-            </h2>
-          </div>
-
-          <div className="text-xs text-silver-400 font-mono flex items-center gap-2 bg-[#2B2E34]/80 border border-[#C0C0C0]/15 px-4 py-2 rounded-full shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FFD600] shadow-[0_0_8px_#FFD600]" />
-            <span className="text-silver-400">INDEX:</span>
-            <span className="text-silver-100 font-semibold">{PROJECTS.length} VERIFIED SYSTEMS</span>
-          </div>
-        </motion.div>
-
-        {/* Category Filters */}
-        <div className="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Project Categories">
           {CATEGORIES.map((cat) => {
-            const isActive = filter === cat.id
+            const active = filter === cat.id
             return (
               <button
                 key={cat.id}
-                role="tab"
-                aria-selected={isActive}
+                type="button"
+                aria-pressed={active}
                 onClick={() => {
                   cyberAudio.playClick()
                   setFilter(cat.id)
                 }}
                 onMouseEnter={() => cyberAudio.playHover()}
-                className={`relative px-4 py-2 rounded-full text-xs tracking-wide transition-all cursor-pointer select-none ${
-                  isActive
-                    ? 'text-[#17191D] font-semibold'
-                    : 'bg-[#2B2E34]/60 border border-[#C0C0C0]/15 text-silver-400 hover:text-white hover:border-[#FFD600]/40'
+                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
+                  active ? 'text-[#090A0C] font-semibold' : 'text-[#9CA3AF] hover:text-white'
                 }`}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId={enableLayout ? 'activeProjectFilter' : undefined}
-                    transition={{ type: 'spring', damping: 28, stiffness: 350 }}
-                    className="absolute inset-0 bg-[#FFD600] rounded-full shadow-[0_2px_15px_rgba(255,214,0,0.35)]"
+                {active && (
+                  <motion.span
+                    layoutId="projectFilterPill"
+                    transition={{ type: 'spring', damping: 28, stiffness: 360 }}
+                    className="absolute inset-0 rounded-lg bg-[#FFD600]"
+                    aria-hidden="true"
                   />
                 )}
                 <span className="relative z-10">{cat.label}</span>
@@ -238,174 +351,27 @@ export default function Projects() {
             )
           })}
         </div>
-
-        {/* Verification & Transparency Banner */}
-        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#2B2E34]/70 border border-[#C0C0C0]/15 mb-8 text-[11px] text-silver-400 shadow-sm">
-          <ShieldAlert size={14} className="text-[#FFD600] flex-shrink-0" />
-          <span>
-            <strong className="text-silver-100 font-medium">Verifiable Artifacts:</strong> Cards feature simulated UI architectural telemetry. Launch live execution via <span className="text-[#FFD600] font-mono">Live Demo</span> or inspect verified public <span className="text-[#FFD600] font-mono">GitHub</span> repositories.
-          </span>
-        </div>
-
-        {/* 3D Works Grid */}
-        <motion.div layout={enableLayout} className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-          <AnimatePresence>
-            {filteredProjects.map((proj, i) => {
-              return (
-                <motion.div
-                  layout={enableLayout}
-                  key={proj.num}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.45, delay: i * 0.08 }}
-                >
-                  <TiltCard
-                    data-project=""
-                    maxTilt={5}
-                    scale={1.015}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Open detailed case study for ${proj.title}`}
-                    onKeyDown={(e) => {
-                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                        e.preventDefault()
-                        handleOpenModal(proj, e.currentTarget)
-                      }
-                    }}
-                    onClick={(e) => handleOpenModal(proj, e.currentTarget)}
-                    className="p-7 sm:p-8 h-full flex flex-col justify-between group cursor-pointer hover:border-[#FFD600]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600]"
-                  >
-                    <div>
-                      {/* Top Header */}
-                      <div className="flex items-center justify-between mb-5">
-                        <span className="text-xs font-mono text-silver-500 group-hover:text-[#FFD600] transition-colors">
-                          // {proj.num}
-                        </span>
-
-                        <div className="flex items-center gap-2">
-                          {proj.isPrototype && (
-                            <span className="text-[10px] tracking-wider uppercase font-medium px-2.5 py-0.5 rounded-full bg-[#343840] border border-[#C0C0C0]/20 text-silver-300">
-                              Prototype
-                            </span>
-                          )}
-                          <span className="text-[10px] tracking-wider uppercase font-medium px-3 py-1 rounded-full bg-[#FFD600]/12 border border-[#FFD600]/30 text-[#FFD600]">
-                            {proj.badge}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Interactive Visual Proof & System Preview */}
-                      <div className="mb-5">
-                        <ProjectVisualPreview project={proj} />
-                      </div>
-
-                      {/* Title & Category */}
-                      <div className="mb-3">
-                        <h3 className="font-display font-bold text-xl text-white group-hover:text-[#FFE45C] transition-colors leading-tight mb-1">
-                          {proj.title}
-                        </h3>
-                        <p className="text-[11px] text-silver-400 truncate font-sans">
-                          {proj.category}
-                        </p>
-                      </div>
-
-                      {/* Description / Problem */}
-                      <p className="text-xs text-silver-300 leading-relaxed mb-5 line-clamp-3 font-normal">
-                        {proj.solution}
-                      </p>
-
-                      {/* Features */}
-                      <div className="space-y-1.5 mb-6 pt-4 border-t border-[#C0C0C0]/10">
-                        {proj.features.slice(0, 3).map((feat, fIdx) => (
-                          <div
-                            key={fIdx}
-                            className="flex items-center gap-2 text-[11px] text-silver-400"
-                          >
-                            <span className="w-1 h-1 rounded-full bg-[#FFD600] flex-shrink-0" />
-                            <span className="truncate">{feat}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Bottom Metadata & Direct Action Links */}
-                    <div>
-                      <div className="flex flex-wrap gap-1.5 mb-5">
-                        {proj.tech.slice(0, 3).map((t) => (
-                          <span
-                            key={t}
-                            className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#2B2E34] border border-[#C0C0C0]/15 text-silver-300"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                        {proj.tech.length > 3 && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#17191D]/60 text-silver-500">
-                            +{proj.tech.length - 3}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-4 border-t border-[#C0C0C0]/15">
-                        <span className="text-xs font-medium text-silver-200 flex items-center gap-1 group-hover:text-[#FFD600] group-hover:translate-x-0.5 transition-all">
-                          <span>View Case Study</span>
-                          <ArrowUpRight size={14} className="text-[#FFD600]" />
-                        </span>
-
-                        {/* Direct Fast Action Links */}
-                        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                          {proj.github && (
-                            <a
-                              href={proj.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`${proj.sourceLabel || 'GitHub Repository'} for ${proj.title}`}
-                              onClick={() => cyberAudio.playClick()}
-                              className="w-7 h-7 rounded-lg bg-[#2B2E34] border border-[#C0C0C0]/20 hover:border-[#FFD600] flex items-center justify-center text-silver-400 hover:text-white transition-all"
-                              title={proj.sourceLabel || 'GitHub Repository'}
-                            >
-                              <Github size={13} />
-                            </a>
-                          )}
-
-                          {proj.demo && (
-                            <a
-                              href={proj.demo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`${proj.demoLabel || 'Live Demo or Preview'} for ${proj.title}`}
-                              onClick={() => cyberAudio.playClick()}
-                              className="w-7 h-7 rounded-lg bg-[#FFD600]/15 border border-[#FFD600]/30 hover:border-[#FFD600] hover:bg-[#FFD600]/25 flex items-center justify-center text-[#FFD600] transition-all"
-                              title={proj.demoLabel || 'Live Demo or Preview'}
-                            >
-                              <ExternalLink size={13} />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </TiltCard>
-                </motion.div>
-              )
-            })}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* ─── DETAILED MODAL CASE STUDY DOSSIER WITH PROPER EXIT ANIMATION ─── */}
-        <AnimatePresence>
-          {selectedProject && (
-            <ProjectModal
-              key="case-study-modal"
-              project={selectedProject}
-              triggerRef={triggerRef}
-              onClose={() => setSelectedProject(null)}
-            />
-          )}
-        </AnimatePresence>
-
       </div>
+
+      {/* Plain-Box 2-Column Project Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {filtered.map((proj) => (
+            <ProjectCard key={proj.num} proj={proj} onOpen={handleOpenModal} featured={filter === 'all' && proj.num === '04'} />
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {/* Case Study Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <ProjectModal
+            project={selectedProject}
+            onClose={closeProject}
+            triggerRef={triggerRef}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
